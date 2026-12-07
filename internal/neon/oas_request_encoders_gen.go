@@ -217,6 +217,20 @@ func encodeCreateNeonAuthNewUserRequest(
 	return nil
 }
 
+func encodeCreateNeonAuthOAuthClientRequest(
+	req *NeonAuthOAuthClientCreateRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateNeonAuthProviderSDKKeysRequest(
 	req *NeonAuthCreateAuthProviderSDKKeysRequest,
 	r *http.Request,
@@ -388,6 +402,22 @@ func encodeCreateProjectBranchFunctionDeploymentRequest(
 		}
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := request.Environment.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "config" form field.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "config",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := request.Config.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -880,8 +910,50 @@ func encodeUpdateNeonAuthEmailServerRequest(
 	return nil
 }
 
+func encodeUpdateNeonAuthLogsExportRequest(
+	req *NeonAuthLogsExportConfig,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeUpdateNeonAuthMagicLinkPluginRequest(
 	req *NeonAuthMagicLinkConfigUpdate,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateNeonAuthOAuthClientRequest(
+	req *NeonAuthOAuthClientUpdateRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateNeonAuthOAuthProviderPluginRequest(
+	req *NeonAuthOAuthProviderConfigUpdate,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
