@@ -41,6 +41,9 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 //
 // PUT /projects/{project_id}/transfer_requests/{request_id}
 func (s *Server) handleAcceptProjectTransferRequestRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/transfer_requests/{request_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -201,8 +204,9 @@ func (s *Server) handleAcceptProjectTransferRequestRequest(args [2]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -213,8 +217,9 @@ func (s *Server) handleAcceptProjectTransferRequestRequest(args [2]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -242,7 +247,8 @@ func (s *Server) handleAcceptProjectTransferRequestRequest(args [2]string, argsE
 					In:   "path",
 				}: params.RequestID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -299,6 +305,9 @@ func (s *Server) handleAcceptProjectTransferRequestRequest(args [2]string, argsE
 //
 // POST /projects/{project_id}/branches/{branch_id}/auth/oauth_providers
 func (s *Server) handleAddBranchNeonAuthOauthProviderRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth_providers"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -459,8 +468,9 @@ func (s *Server) handleAddBranchNeonAuthOauthProviderRequest(args [2]string, arg
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -471,8 +481,9 @@ func (s *Server) handleAddBranchNeonAuthOauthProviderRequest(args [2]string, arg
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -500,7 +511,8 @@ func (s *Server) handleAddBranchNeonAuthOauthProviderRequest(args [2]string, arg
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -557,6 +569,9 @@ func (s *Server) handleAddBranchNeonAuthOauthProviderRequest(args [2]string, arg
 //
 // POST /projects/{project_id}/branches/{branch_id}/auth/domains
 func (s *Server) handleAddBranchNeonAuthTrustedDomainRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/domains"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -717,8 +732,9 @@ func (s *Server) handleAddBranchNeonAuthTrustedDomainRequest(args [2]string, arg
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -729,8 +745,9 @@ func (s *Server) handleAddBranchNeonAuthTrustedDomainRequest(args [2]string, arg
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -758,7 +775,8 @@ func (s *Server) handleAddBranchNeonAuthTrustedDomainRequest(args [2]string, arg
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -817,6 +835,9 @@ func (s *Server) handleAddBranchNeonAuthTrustedDomainRequest(args [2]string, arg
 //
 // POST /projects/{project_id}/auth/domains
 func (s *Server) handleAddNeonAuthDomainToRedirectURIWhitelistRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/domains"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -977,8 +998,9 @@ func (s *Server) handleAddNeonAuthDomainToRedirectURIWhitelistRequest(args [1]st
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -989,8 +1011,9 @@ func (s *Server) handleAddNeonAuthDomainToRedirectURIWhitelistRequest(args [1]st
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -1014,7 +1037,8 @@ func (s *Server) handleAddNeonAuthDomainToRedirectURIWhitelistRequest(args [1]st
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -1073,6 +1097,9 @@ func (s *Server) handleAddNeonAuthDomainToRedirectURIWhitelistRequest(args [1]st
 //
 // POST /projects/{project_id}/auth/oauth_providers
 func (s *Server) handleAddNeonAuthOauthProviderRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/oauth_providers"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1233,8 +1260,9 @@ func (s *Server) handleAddNeonAuthOauthProviderRequest(args [1]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -1245,8 +1273,9 @@ func (s *Server) handleAddNeonAuthOauthProviderRequest(args [1]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -1270,7 +1299,8 @@ func (s *Server) handleAddNeonAuthOauthProviderRequest(args [1]string, argsEscap
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -1339,6 +1369,9 @@ func (s *Server) handleAddNeonAuthOauthProviderRequest(args [1]string, argsEscap
 //
 // POST /projects/{project_id}/jwks
 func (s *Server) handleAddProjectJWKSRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/jwks"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1499,8 +1532,9 @@ func (s *Server) handleAddProjectJWKSRequest(args [1]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -1511,8 +1545,9 @@ func (s *Server) handleAddProjectJWKSRequest(args [1]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -1536,7 +1571,8 @@ func (s *Server) handleAddProjectJWKSRequest(args [1]string, argsEscaped bool, w
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -1592,6 +1628,9 @@ func (s *Server) handleAddProjectJWKSRequest(args [1]string, argsEscaped bool, w
 //
 // POST /organizations/{org_id}/vpc/region/{region_id}/vpc_endpoints/{vpc_endpoint_id}
 func (s *Server) handleAssignOrganizationVPCEndpointRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/vpc/region/{region_id}/vpc_endpoints/{vpc_endpoint_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1752,8 +1791,9 @@ func (s *Server) handleAssignOrganizationVPCEndpointRequest(args [3]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -1764,8 +1804,9 @@ func (s *Server) handleAssignOrganizationVPCEndpointRequest(args [3]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -1797,7 +1838,8 @@ func (s *Server) handleAssignOrganizationVPCEndpointRequest(args [3]string, args
 					In:   "path",
 				}: params.VpcEndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -1855,6 +1897,9 @@ func (s *Server) handleAssignOrganizationVPCEndpointRequest(args [3]string, args
 //
 // POST /projects/{project_id}/vpc_endpoints/{vpc_endpoint_id}
 func (s *Server) handleAssignProjectVPCEndpointRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/vpc_endpoints/{vpc_endpoint_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2015,8 +2060,9 @@ func (s *Server) handleAssignProjectVPCEndpointRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -2027,8 +2073,9 @@ func (s *Server) handleAssignProjectVPCEndpointRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -2056,7 +2103,8 @@ func (s *Server) handleAssignProjectVPCEndpointRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.VpcEndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -2113,6 +2161,9 @@ func (s *Server) handleAssignProjectVPCEndpointRequest(args [2]string, argsEscap
 //
 // GET /projects/{project_id}/branches/count
 func (s *Server) handleCountProjectBranchesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/count"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2273,8 +2324,9 @@ func (s *Server) handleCountProjectBranchesRequest(args [1]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -2299,7 +2351,8 @@ func (s *Server) handleCountProjectBranchesRequest(args [1]string, argsEscaped b
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -2349,6 +2402,252 @@ func (s *Server) handleCountProjectBranchesRequest(args [1]string, argsEscaped b
 	}
 }
 
+// handleCountProjectsRequest handles countProjects operation.
+//
+// Retrieves the number of active projects you can access in the specified organization, without paging
+// through the list of projects. Projects that are being created or deleted are not counted. If using a
+// personal API key, include the `org_id` parameter to specify which organization to work with. If
+// using an org API key, `org_id` is automatically inferred from the key.
+//
+// GET /projects/count
+func (s *Server) handleCountProjectsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/count"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("countProjects"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/projects/count"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), CountProjectsOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: CountProjectsOperation,
+			ID:   "countProjects",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, CountProjectsOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, CountProjectsOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, CountProjectsOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeCountProjectsParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *ProjectsCountResponse
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    CountProjectsOperation,
+			OperationSummary: "Retrieve projects count",
+			OperationID:      "countProjects",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "org_id",
+					In:   "query",
+				}: params.OrgID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = CountProjectsParams
+			Response = *ProjectsCountResponse
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackCountProjectsParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.CountProjects(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.CountProjects(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeCountProjectsResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleCreateApiKeyRequest handles createApiKey operation.
 //
 // Creates an API key. The `key_name` is a user-specified name for the key. Returns an `id` and `key`;
@@ -2360,6 +2659,9 @@ func (s *Server) handleCountProjectBranchesRequest(args [1]string, argsEscaped b
 //
 // [Manage API keys]: https://neon.com/docs/manage/api-keys/
 func (s *Server) handleCreateApiKeyRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/api_keys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2522,8 +2824,9 @@ func (s *Server) handleCreateApiKeyRequest(args [0]string, argsEscaped bool, w h
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -2542,6 +2845,7 @@ func (s *Server) handleCreateApiKeyRequest(args [0]string, argsEscaped bool, w h
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -2600,6 +2904,9 @@ func (s *Server) handleCreateApiKeyRequest(args [0]string, argsEscaped bool, w h
 //
 // POST /projects/{project_id}/branches/{branch_id}/auth/users
 func (s *Server) handleCreateBranchNeonAuthNewUserRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/users"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2760,8 +3067,9 @@ func (s *Server) handleCreateBranchNeonAuthNewUserRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -2772,8 +3080,9 @@ func (s *Server) handleCreateBranchNeonAuthNewUserRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -2801,7 +3110,8 @@ func (s *Server) handleCreateBranchNeonAuthNewUserRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -2860,6 +3170,9 @@ func (s *Server) handleCreateBranchNeonAuthNewUserRequest(args [2]string, argsEs
 //
 // POST /projects/{project_id}/branches/{branch_id}/credentials
 func (s *Server) handleCreateCredentialRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/credentials"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -3020,8 +3333,9 @@ func (s *Server) handleCreateCredentialRequest(args [2]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -3032,8 +3346,9 @@ func (s *Server) handleCreateCredentialRequest(args [2]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -3061,7 +3376,8 @@ func (s *Server) handleCreateCredentialRequest(args [2]string, argsEscaped bool,
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -3119,6 +3435,9 @@ func (s *Server) handleCreateCredentialRequest(args [2]string, argsEscaped bool,
 //
 // POST /projects/{project_id}/branches/{branch_id}/auth
 func (s *Server) handleCreateNeonAuthRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -3279,8 +3598,9 @@ func (s *Server) handleCreateNeonAuthRequest(args [2]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -3291,8 +3611,9 @@ func (s *Server) handleCreateNeonAuthRequest(args [2]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -3320,7 +3641,8 @@ func (s *Server) handleCreateNeonAuthRequest(args [2]string, argsEscaped bool, w
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -3379,6 +3701,9 @@ func (s *Server) handleCreateNeonAuthRequest(args [2]string, argsEscaped bool, w
 //
 // POST /projects/auth/create
 func (s *Server) handleCreateNeonAuthIntegrationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/auth/create"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -3541,8 +3866,9 @@ func (s *Server) handleCreateNeonAuthIntegrationRequest(args [0]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -3561,6 +3887,7 @@ func (s *Server) handleCreateNeonAuthIntegrationRequest(args [0]string, argsEsca
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -3621,6 +3948,9 @@ func (s *Server) handleCreateNeonAuthIntegrationRequest(args [0]string, argsEsca
 //
 // POST /projects/auth/user
 func (s *Server) handleCreateNeonAuthNewUserRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/auth/user"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -3783,8 +4113,9 @@ func (s *Server) handleCreateNeonAuthNewUserRequest(args [0]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -3803,6 +4134,7 @@ func (s *Server) handleCreateNeonAuthNewUserRequest(args [0]string, argsEscaped 
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -3853,6 +4185,271 @@ func (s *Server) handleCreateNeonAuthNewUserRequest(args [0]string, argsEscaped 
 	}
 }
 
+// handleCreateNeonAuthOAuthClientRequest handles createNeonAuthOAuthClient operation.
+//
+// Registers an OAuth client with the branch's Neon Auth OAuth provider. For `confidential` clients the
+// response includes the `client_secret`, which is shown only once. Every entry in `resources` must be
+// configured on the OAuth provider plugin.
+//
+// POST /projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients
+func (s *Server) handleCreateNeonAuthOAuthClientRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("createNeonAuthOAuthClient"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), CreateNeonAuthOAuthClientOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: CreateNeonAuthOAuthClientOperation,
+			ID:   "createNeonAuthOAuthClient",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, CreateNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, CreateNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, CreateNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeCreateNeonAuthOAuthClientParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeCreateNeonAuthOAuthClientRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *NeonAuthOAuthClientCreated
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    CreateNeonAuthOAuthClientOperation,
+			OperationSummary: "Create an OAuth client",
+			OperationID:      "createNeonAuthOAuthClient",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "project_id",
+					In:   "path",
+				}: params.ProjectID,
+				{
+					Name: "branch_id",
+					In:   "path",
+				}: params.BranchID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *NeonAuthOAuthClientCreateRequest
+			Params   = CreateNeonAuthOAuthClientParams
+			Response = *NeonAuthOAuthClientCreated
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackCreateNeonAuthOAuthClientParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.CreateNeonAuthOAuthClient(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.CreateNeonAuthOAuthClient(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeCreateNeonAuthOAuthClientResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleCreateNeonAuthProviderSDKKeysRequest handles createNeonAuthProviderSDKKeys operation.
 //
 // Generates SDK or API Keys for the auth provider. These might be called different things depending on
@@ -3860,6 +4457,9 @@ func (s *Server) handleCreateNeonAuthNewUserRequest(args [0]string, argsEscaped 
 //
 // POST /projects/auth/keys
 func (s *Server) handleCreateNeonAuthProviderSDKKeysRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/auth/keys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -4022,8 +4622,9 @@ func (s *Server) handleCreateNeonAuthProviderSDKKeysRequest(args [0]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -4042,6 +4643,7 @@ func (s *Server) handleCreateNeonAuthProviderSDKKeysRequest(args [0]string, args
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -4103,6 +4705,9 @@ func (s *Server) handleCreateNeonAuthProviderSDKKeysRequest(args [0]string, args
 //
 // [Manage API keys]: https://neon.com/docs/manage/api-keys/
 func (s *Server) handleCreateOrgApiKeyRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/api_keys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -4263,8 +4868,9 @@ func (s *Server) handleCreateOrgApiKeyRequest(args [1]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -4275,8 +4881,9 @@ func (s *Server) handleCreateOrgApiKeyRequest(args [1]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -4300,7 +4907,8 @@ func (s *Server) handleCreateOrgApiKeyRequest(args [1]string, argsEscaped bool, 
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -4358,6 +4966,9 @@ func (s *Server) handleCreateOrgApiKeyRequest(args [1]string, argsEscaped bool, 
 //
 // POST /organizations/{org_id}/invitations
 func (s *Server) handleCreateOrganizationInvitationsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/invitations"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -4518,8 +5129,9 @@ func (s *Server) handleCreateOrganizationInvitationsRequest(args [1]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -4530,8 +5142,9 @@ func (s *Server) handleCreateOrganizationInvitationsRequest(args [1]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -4555,7 +5168,8 @@ func (s *Server) handleCreateOrganizationInvitationsRequest(args [1]string, args
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -4621,6 +5235,9 @@ func (s *Server) handleCreateOrganizationInvitationsRequest(args [1]string, args
 // [Manage projects]: https://neon.com/docs/manage/projects/
 // [Regions]: https://neon.com/docs/introduction/regions/
 func (s *Server) handleCreateProjectRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -4783,8 +5400,9 @@ func (s *Server) handleCreateProjectRequest(args [0]string, argsEscaped bool, w 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -4803,6 +5421,7 @@ func (s *Server) handleCreateProjectRequest(args [0]string, argsEscaped bool, w 
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -4865,6 +5484,9 @@ func (s *Server) handleCreateProjectRequest(args [0]string, argsEscaped bool, w 
 //
 // [Manage branches]: https://neon.com/docs/manage/branches/
 func (s *Server) handleCreateProjectBranchRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -5025,8 +5647,9 @@ func (s *Server) handleCreateProjectBranchRequest(args [1]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -5037,8 +5660,9 @@ func (s *Server) handleCreateProjectBranchRequest(args [1]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -5062,7 +5686,8 @@ func (s *Server) handleCreateProjectBranchRequest(args [1]string, argsEscaped bo
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -5124,6 +5749,9 @@ func (s *Server) handleCreateProjectBranchRequest(args [1]string, argsEscaped bo
 //
 // POST /projects/{project_id}/branch_anonymized
 func (s *Server) handleCreateProjectBranchAnonymizedRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branch_anonymized"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -5284,8 +5912,9 @@ func (s *Server) handleCreateProjectBranchAnonymizedRequest(args [1]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -5296,8 +5925,9 @@ func (s *Server) handleCreateProjectBranchAnonymizedRequest(args [1]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -5321,7 +5951,8 @@ func (s *Server) handleCreateProjectBranchAnonymizedRequest(args [1]string, args
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -5380,6 +6011,9 @@ func (s *Server) handleCreateProjectBranchAnonymizedRequest(args [1]string, args
 //
 // POST /projects/{project_id}/branches/{branch_id}/buckets
 func (s *Server) handleCreateProjectBranchBucketRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/buckets"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -5540,8 +6174,9 @@ func (s *Server) handleCreateProjectBranchBucketRequest(args [2]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -5552,8 +6187,9 @@ func (s *Server) handleCreateProjectBranchBucketRequest(args [2]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -5581,7 +6217,8 @@ func (s *Server) handleCreateProjectBranchBucketRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -5639,6 +6276,9 @@ func (s *Server) handleCreateProjectBranchBucketRequest(args [2]string, argsEsca
 //
 // POST /projects/{project_id}/branches/{branch_id}/data-api/{database_name}
 func (s *Server) handleCreateProjectBranchDataAPIRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/data-api/{database_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -5799,8 +6439,9 @@ func (s *Server) handleCreateProjectBranchDataAPIRequest(args [3]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -5811,8 +6452,9 @@ func (s *Server) handleCreateProjectBranchDataAPIRequest(args [3]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -5844,7 +6486,8 @@ func (s *Server) handleCreateProjectBranchDataAPIRequest(args [3]string, argsEsc
 					In:   "path",
 				}: params.DatabaseName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -5903,6 +6546,9 @@ func (s *Server) handleCreateProjectBranchDataAPIRequest(args [3]string, argsEsc
 //
 // [Manage databases]: https://neon.com/docs/manage/databases/
 func (s *Server) handleCreateProjectBranchDatabaseRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/databases"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -6063,8 +6709,9 @@ func (s *Server) handleCreateProjectBranchDatabaseRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -6075,8 +6722,9 @@ func (s *Server) handleCreateProjectBranchDatabaseRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -6104,7 +6752,8 @@ func (s *Server) handleCreateProjectBranchDatabaseRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -6156,14 +6805,23 @@ func (s *Server) handleCreateProjectBranchDatabaseRequest(args [2]string, argsEs
 
 // handleCreateProjectBranchFunctionDeploymentRequest handles createProjectBranchFunctionDeployment operation.
 //
-// Creates a deployment for the function. Supply any subset of zip, environment, and runtime; omitted
-// fields inherit the function's latest version. At least one field must be supplied. The first
-// deployment of a function must include zip. The newest deployment becomes active.
+// Creates a deployment for the function. Supply any subset of zip, environment, config, and runtime;
+// omitted fields inherit the function's latest successful deployment. A deployment whose build failed
+// is never inherited from, so resend its changes with the next deployment. At least one field must be
+// supplied. The first deployment of a function must include zip. The newest deployment becomes active.
+//
+// Environment variables are classified per name as either a secret (write-only; set through
+// `environment`) or config (readable; set through `config`). A name is in exactly one class. A secret
+// can never be reclassified as config (`409`); a config variable can be made a secret by setting it
+// through `environment`.
 //
 // Note: This endpoint is currently in Beta.
 //
 // POST /projects/{project_id}/branches/{branch_id}/functions/{slug}/deployments
 func (s *Server) handleCreateProjectBranchFunctionDeploymentRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/functions/{slug}/deployments"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -6324,8 +6982,9 @@ func (s *Server) handleCreateProjectBranchFunctionDeploymentRequest(args [3]stri
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -6336,8 +6995,9 @@ func (s *Server) handleCreateProjectBranchFunctionDeploymentRequest(args [3]stri
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -6369,7 +7029,8 @@ func (s *Server) handleCreateProjectBranchFunctionDeploymentRequest(args [3]stri
 					In:   "path",
 				}: params.Slug,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -6430,6 +7091,9 @@ func (s *Server) handleCreateProjectBranchFunctionDeploymentRequest(args [3]stri
 //
 // [Manage roles]: https://neon.com/docs/manage/roles/
 func (s *Server) handleCreateProjectBranchRoleRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/roles"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -6590,8 +7254,9 @@ func (s *Server) handleCreateProjectBranchRoleRequest(args [2]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -6602,8 +7267,9 @@ func (s *Server) handleCreateProjectBranchRoleRequest(args [2]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -6631,7 +7297,8 @@ func (s *Server) handleCreateProjectBranchRoleRequest(args [2]string, argsEscape
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -6695,6 +7362,9 @@ func (s *Server) handleCreateProjectBranchRoleRequest(args [2]string, argsEscape
 //
 // POST /projects/{project_id}/branches/{branch_id}/triggers
 func (s *Server) handleCreateProjectBranchTriggerRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/triggers"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -6855,8 +7525,9 @@ func (s *Server) handleCreateProjectBranchTriggerRequest(args [2]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -6867,8 +7538,9 @@ func (s *Server) handleCreateProjectBranchTriggerRequest(args [2]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -6896,7 +7568,8 @@ func (s *Server) handleCreateProjectBranchTriggerRequest(args [2]string, argsEsc
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -6959,6 +7632,9 @@ func (s *Server) handleCreateProjectBranchTriggerRequest(args [2]string, argsEsc
 //
 // [Manage computes]: https://neon.com/docs/manage/endpoints/
 func (s *Server) handleCreateProjectEndpointRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/endpoints"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -7119,8 +7795,9 @@ func (s *Server) handleCreateProjectEndpointRequest(args [1]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -7131,8 +7808,9 @@ func (s *Server) handleCreateProjectEndpointRequest(args [1]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -7156,7 +7834,8 @@ func (s *Server) handleCreateProjectEndpointRequest(args [1]string, argsEscaped 
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -7215,6 +7894,9 @@ func (s *Server) handleCreateProjectEndpointRequest(args [1]string, argsEscaped 
 //
 // POST /projects/{project_id}/transfer_requests
 func (s *Server) handleCreateProjectTransferRequestRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/transfer_requests"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -7375,8 +8057,9 @@ func (s *Server) handleCreateProjectTransferRequestRequest(args [1]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -7387,8 +8070,9 @@ func (s *Server) handleCreateProjectTransferRequestRequest(args [1]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -7412,7 +8096,8 @@ func (s *Server) handleCreateProjectTransferRequestRequest(args [1]string, argsE
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -7468,6 +8153,9 @@ func (s *Server) handleCreateProjectTransferRequestRequest(args [1]string, argsE
 //
 // POST /projects/{project_id}/branches/{branch_id}/snapshot
 func (s *Server) handleCreateSnapshotRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/snapshot"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -7628,8 +8316,9 @@ func (s *Server) handleCreateSnapshotRequest(args [2]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -7670,7 +8359,8 @@ func (s *Server) handleCreateSnapshotRequest(args [2]string, argsEscaped bool, w
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -7726,6 +8416,9 @@ func (s *Server) handleCreateSnapshotRequest(args [2]string, argsEscaped bool, w
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/auth/oauth_providers/{oauth_provider_id}
 func (s *Server) handleDeleteBranchNeonAuthOauthProviderRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth_providers/{oauth_provider_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -7886,8 +8579,9 @@ func (s *Server) handleDeleteBranchNeonAuthOauthProviderRequest(args [3]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -7916,7 +8610,8 @@ func (s *Server) handleDeleteBranchNeonAuthOauthProviderRequest(args [3]string, 
 					In:   "path",
 				}: params.OAuthProviderID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -7973,6 +8668,9 @@ func (s *Server) handleDeleteBranchNeonAuthOauthProviderRequest(args [3]string, 
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/auth/domains
 func (s *Server) handleDeleteBranchNeonAuthTrustedDomainRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/domains"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -8133,8 +8831,9 @@ func (s *Server) handleDeleteBranchNeonAuthTrustedDomainRequest(args [2]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -8145,8 +8844,9 @@ func (s *Server) handleDeleteBranchNeonAuthTrustedDomainRequest(args [2]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -8174,7 +8874,8 @@ func (s *Server) handleDeleteBranchNeonAuthTrustedDomainRequest(args [2]string, 
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -8231,6 +8932,9 @@ func (s *Server) handleDeleteBranchNeonAuthTrustedDomainRequest(args [2]string, 
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/auth/users/{auth_user_id}
 func (s *Server) handleDeleteBranchNeonAuthUserRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/users/{auth_user_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -8391,8 +9095,9 @@ func (s *Server) handleDeleteBranchNeonAuthUserRequest(args [3]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -8421,7 +9126,8 @@ func (s *Server) handleDeleteBranchNeonAuthUserRequest(args [3]string, argsEscap
 					In:   "path",
 				}: params.AuthUserID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -8480,6 +9186,9 @@ func (s *Server) handleDeleteBranchNeonAuthUserRequest(args [3]string, argsEscap
 //
 // DELETE /projects/{project_id}/auth/domains
 func (s *Server) handleDeleteNeonAuthDomainFromRedirectURIWhitelistRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/domains"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -8640,8 +9349,9 @@ func (s *Server) handleDeleteNeonAuthDomainFromRedirectURIWhitelistRequest(args 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -8652,8 +9362,9 @@ func (s *Server) handleDeleteNeonAuthDomainFromRedirectURIWhitelistRequest(args 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -8677,7 +9388,8 @@ func (s *Server) handleDeleteNeonAuthDomainFromRedirectURIWhitelistRequest(args 
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -8736,6 +9448,9 @@ func (s *Server) handleDeleteNeonAuthDomainFromRedirectURIWhitelistRequest(args 
 //
 // DELETE /projects/{project_id}/auth/integration/{auth_provider}
 func (s *Server) handleDeleteNeonAuthIntegrationRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/integration/{auth_provider}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -8896,8 +9611,9 @@ func (s *Server) handleDeleteNeonAuthIntegrationRequest(args [2]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -8908,8 +9624,9 @@ func (s *Server) handleDeleteNeonAuthIntegrationRequest(args [2]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -8937,7 +9654,8 @@ func (s *Server) handleDeleteNeonAuthIntegrationRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.AuthProvider,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -8987,6 +9705,257 @@ func (s *Server) handleDeleteNeonAuthIntegrationRequest(args [2]string, argsEsca
 	}
 }
 
+// handleDeleteNeonAuthOAuthClientRequest handles deleteNeonAuthOAuthClient operation.
+//
+// Deletes an OAuth client. Tokens already issued to the client are not revoked.
+//
+// DELETE /projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}
+func (s *Server) handleDeleteNeonAuthOAuthClientRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("deleteNeonAuthOAuthClient"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.HTTPRouteKey.String("/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), DeleteNeonAuthOAuthClientOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: DeleteNeonAuthOAuthClientOperation,
+			ID:   "deleteNeonAuthOAuthClient",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, DeleteNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, DeleteNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, DeleteNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeDeleteNeonAuthOAuthClientParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *DeleteNeonAuthOAuthClientNoContent
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    DeleteNeonAuthOAuthClientOperation,
+			OperationSummary: "Delete an OAuth client",
+			OperationID:      "deleteNeonAuthOAuthClient",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "project_id",
+					In:   "path",
+				}: params.ProjectID,
+				{
+					Name: "branch_id",
+					In:   "path",
+				}: params.BranchID,
+				{
+					Name: "client_id",
+					In:   "path",
+				}: params.ClientID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = DeleteNeonAuthOAuthClientParams
+			Response = *DeleteNeonAuthOAuthClientNoContent
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackDeleteNeonAuthOAuthClientParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				err = s.h.DeleteNeonAuthOAuthClient(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		err = s.h.DeleteNeonAuthOAuthClient(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeDeleteNeonAuthOAuthClientResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleDeleteNeonAuthOauthProviderRequest handles deleteNeonAuthOauthProvider operation.
 //
 // Deprecated. Use
@@ -8997,6 +9966,9 @@ func (s *Server) handleDeleteNeonAuthIntegrationRequest(args [2]string, argsEsca
 //
 // DELETE /projects/{project_id}/auth/oauth_providers/{oauth_provider_id}
 func (s *Server) handleDeleteNeonAuthOauthProviderRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/oauth_providers/{oauth_provider_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -9157,8 +10129,9 @@ func (s *Server) handleDeleteNeonAuthOauthProviderRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -9183,7 +10156,8 @@ func (s *Server) handleDeleteNeonAuthOauthProviderRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.OAuthProviderID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -9242,6 +10216,9 @@ func (s *Server) handleDeleteNeonAuthOauthProviderRequest(args [2]string, argsEs
 //
 // DELETE /projects/{project_id}/auth/users/{auth_user_id}
 func (s *Server) handleDeleteNeonAuthUserRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/users/{auth_user_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -9402,8 +10379,9 @@ func (s *Server) handleDeleteNeonAuthUserRequest(args [2]string, argsEscaped boo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -9428,7 +10406,8 @@ func (s *Server) handleDeleteNeonAuthUserRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.AuthUserID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -9480,12 +10459,15 @@ func (s *Server) handleDeleteNeonAuthUserRequest(args [2]string, argsEscaped boo
 
 // handleDeleteOrganizationSpendingLimitRequest handles deleteOrganizationSpendingLimit operation.
 //
-// Removes the configured monthly spending limit for the specified organization. Idempotent —
-// removing an already-unset limit still succeeds. Available to organization admins on Launch and Scale
-// plans only.
+// Removes the organization's monthly spending notification threshold, which stops the spending
+// notification emails. Idempotent: removing an already-unset threshold still succeeds. Available to
+// organization admins on Launch and Scale plans only. Other plans return `422`.
 //
 // DELETE /organizations/{org_id}/billing/spending_limit
 func (s *Server) handleDeleteOrganizationSpendingLimitRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/billing/spending_limit"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -9646,8 +10628,9 @@ func (s *Server) handleDeleteOrganizationSpendingLimitRequest(args [1]string, ar
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -9658,7 +10641,7 @@ func (s *Server) handleDeleteOrganizationSpendingLimitRequest(args [1]string, ar
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    DeleteOrganizationSpendingLimitOperation,
-			OperationSummary: "Remove organization spending limit",
+			OperationSummary: "Remove organization spending notification threshold",
 			OperationID:      "deleteOrganizationSpendingLimit",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -9668,7 +10651,8 @@ func (s *Server) handleDeleteOrganizationSpendingLimitRequest(args [1]string, ar
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -9725,6 +10709,9 @@ func (s *Server) handleDeleteOrganizationSpendingLimitRequest(args [1]string, ar
 //
 // DELETE /organizations/{org_id}/vpc/region/{region_id}/vpc_endpoints/{vpc_endpoint_id}
 func (s *Server) handleDeleteOrganizationVPCEndpointRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/vpc/region/{region_id}/vpc_endpoints/{vpc_endpoint_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -9885,8 +10872,9 @@ func (s *Server) handleDeleteOrganizationVPCEndpointRequest(args [3]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -9915,7 +10903,8 @@ func (s *Server) handleDeleteOrganizationVPCEndpointRequest(args [3]string, args
 					In:   "path",
 				}: params.VpcEndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -9973,6 +10962,9 @@ func (s *Server) handleDeleteOrganizationVPCEndpointRequest(args [3]string, args
 //
 // DELETE /projects/{project_id}
 func (s *Server) handleDeleteProjectRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -10133,8 +11125,9 @@ func (s *Server) handleDeleteProjectRequest(args [1]string, argsEscaped bool, w 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -10155,7 +11148,8 @@ func (s *Server) handleDeleteProjectRequest(args [1]string, argsEscaped bool, w 
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -10219,6 +11213,9 @@ func (s *Server) handleDeleteProjectRequest(args [1]string, argsEscaped bool, w 
 //
 // [Manage branches]: https://neon.com/docs/manage/branches/
 func (s *Server) handleDeleteProjectBranchRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -10379,8 +11376,9 @@ func (s *Server) handleDeleteProjectBranchRequest(args [2]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -10405,7 +11403,8 @@ func (s *Server) handleDeleteProjectBranchRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -10463,6 +11462,9 @@ func (s *Server) handleDeleteProjectBranchRequest(args [2]string, argsEscaped bo
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}
 func (s *Server) handleDeleteProjectBranchBucketRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -10623,8 +11625,9 @@ func (s *Server) handleDeleteProjectBranchBucketRequest(args [3]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -10653,7 +11656,8 @@ func (s *Server) handleDeleteProjectBranchBucketRequest(args [3]string, argsEsca
 					In:   "path",
 				}: params.BucketName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -10712,6 +11716,9 @@ func (s *Server) handleDeleteProjectBranchBucketRequest(args [3]string, argsEsca
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects/{object_key}
 func (s *Server) handleDeleteProjectBranchBucketObjectRequest(args [4]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects/{object_key}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -10872,8 +11879,9 @@ func (s *Server) handleDeleteProjectBranchBucketObjectRequest(args [4]string, ar
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -10906,7 +11914,8 @@ func (s *Server) handleDeleteProjectBranchBucketObjectRequest(args [4]string, ar
 					In:   "path",
 				}: params.ObjectKey,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -10974,6 +11983,9 @@ func (s *Server) handleDeleteProjectBranchBucketObjectRequest(args [4]string, ar
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects-by-prefix
 func (s *Server) handleDeleteProjectBranchBucketObjectsByPrefixRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects-by-prefix"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -11134,8 +12146,9 @@ func (s *Server) handleDeleteProjectBranchBucketObjectsByPrefixRequest(args [3]s
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -11168,7 +12181,8 @@ func (s *Server) handleDeleteProjectBranchBucketObjectsByPrefixRequest(args [3]s
 					In:   "path",
 				}: params.BucketName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -11222,10 +12236,17 @@ func (s *Server) handleDeleteProjectBranchBucketObjectsByPrefixRequest(args [3]s
 //
 // Removes a custom domain registered on the branch and stops routing it.
 //
+// For organizations on the per-project role model, deleting a custom domain requires the project Admin
+// role. Other callers receive `403` with code `CUSTOM_DOMAIN_ADMIN_REQUIRED`. Organization API keys
+// keep write-level access.
+//
 // Note: This endpoint is currently in Beta.
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/custom-domains/{domain}
 func (s *Server) handleDeleteProjectBranchCustomDomainRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/custom-domains/{domain}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -11386,8 +12407,9 @@ func (s *Server) handleDeleteProjectBranchCustomDomainRequest(args [3]string, ar
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -11416,7 +12438,8 @@ func (s *Server) handleDeleteProjectBranchCustomDomainRequest(args [3]string, ar
 					In:   "path",
 				}: params.Domain,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -11473,6 +12496,9 @@ func (s *Server) handleDeleteProjectBranchCustomDomainRequest(args [3]string, ar
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/data-api/{database_name}
 func (s *Server) handleDeleteProjectBranchDataAPIRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/data-api/{database_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -11633,8 +12659,9 @@ func (s *Server) handleDeleteProjectBranchDataAPIRequest(args [3]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -11663,7 +12690,8 @@ func (s *Server) handleDeleteProjectBranchDataAPIRequest(args [3]string, argsEsc
 					In:   "path",
 				}: params.DatabaseName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -11721,6 +12749,9 @@ func (s *Server) handleDeleteProjectBranchDataAPIRequest(args [3]string, argsEsc
 //
 // [Manage databases]: https://neon.com/docs/manage/databases/
 func (s *Server) handleDeleteProjectBranchDatabaseRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/databases/{database_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -11881,8 +12912,9 @@ func (s *Server) handleDeleteProjectBranchDatabaseRequest(args [3]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -11911,7 +12943,8 @@ func (s *Server) handleDeleteProjectBranchDatabaseRequest(args [3]string, argsEs
 					In:   "path",
 				}: params.DatabaseName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -11969,6 +13002,9 @@ func (s *Server) handleDeleteProjectBranchDatabaseRequest(args [3]string, argsEs
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/functions/{slug}
 func (s *Server) handleDeleteProjectBranchFunctionRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/functions/{slug}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -12129,8 +13165,9 @@ func (s *Server) handleDeleteProjectBranchFunctionRequest(args [3]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -12159,7 +13196,8 @@ func (s *Server) handleDeleteProjectBranchFunctionRequest(args [3]string, argsEs
 					In:   "path",
 				}: params.Slug,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -12217,6 +13255,9 @@ func (s *Server) handleDeleteProjectBranchFunctionRequest(args [3]string, argsEs
 //
 // [Manage roles]: https://neon.com/docs/manage/roles/
 func (s *Server) handleDeleteProjectBranchRoleRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/roles/{role_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -12377,8 +13418,9 @@ func (s *Server) handleDeleteProjectBranchRoleRequest(args [3]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -12407,7 +13449,8 @@ func (s *Server) handleDeleteProjectBranchRoleRequest(args [3]string, argsEscape
 					In:   "path",
 				}: params.RoleName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -12468,6 +13511,9 @@ func (s *Server) handleDeleteProjectBranchRoleRequest(args [3]string, argsEscape
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/triggers/{trigger_id}
 func (s *Server) handleDeleteProjectBranchTriggerRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/triggers/{trigger_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -12628,8 +13674,9 @@ func (s *Server) handleDeleteProjectBranchTriggerRequest(args [3]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -12658,7 +13705,8 @@ func (s *Server) handleDeleteProjectBranchTriggerRequest(args [3]string, argsEsc
 					In:   "path",
 				}: params.TriggerID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -12721,6 +13769,9 @@ func (s *Server) handleDeleteProjectBranchTriggerRequest(args [3]string, argsEsc
 //
 // [Manage computes]: https://neon.com/docs/manage/endpoints/
 func (s *Server) handleDeleteProjectEndpointRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/endpoints/{endpoint_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -12881,8 +13932,9 @@ func (s *Server) handleDeleteProjectEndpointRequest(args [2]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -12907,7 +13959,8 @@ func (s *Server) handleDeleteProjectEndpointRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.EndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -12964,6 +14017,9 @@ func (s *Server) handleDeleteProjectEndpointRequest(args [2]string, argsEscaped 
 //
 // DELETE /projects/{project_id}/jwks/{jwks_id}
 func (s *Server) handleDeleteProjectJWKSRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/jwks/{jwks_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -13124,8 +14180,9 @@ func (s *Server) handleDeleteProjectJWKSRequest(args [2]string, argsEscaped bool
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -13150,7 +14207,8 @@ func (s *Server) handleDeleteProjectJWKSRequest(args [2]string, argsEscaped bool
 					In:   "path",
 				}: params.JwksID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -13206,6 +14264,9 @@ func (s *Server) handleDeleteProjectJWKSRequest(args [2]string, argsEscaped bool
 //
 // DELETE /projects/{project_id}/vpc_endpoints/{vpc_endpoint_id}
 func (s *Server) handleDeleteProjectVPCEndpointRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/vpc_endpoints/{vpc_endpoint_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -13366,8 +14427,9 @@ func (s *Server) handleDeleteProjectVPCEndpointRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -13392,7 +14454,8 @@ func (s *Server) handleDeleteProjectVPCEndpointRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.VpcEndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -13448,6 +14511,9 @@ func (s *Server) handleDeleteProjectVPCEndpointRequest(args [2]string, argsEscap
 //
 // DELETE /projects/{project_id}/snapshots/{snapshot_id}
 func (s *Server) handleDeleteSnapshotRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/snapshots/{snapshot_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -13608,8 +14674,9 @@ func (s *Server) handleDeleteSnapshotRequest(args [2]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -13634,7 +14701,8 @@ func (s *Server) handleDeleteSnapshotRequest(args [2]string, argsEscaped bool, w
 					In:   "path",
 				}: params.SnapshotID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -13693,6 +14761,9 @@ func (s *Server) handleDeleteSnapshotRequest(args [2]string, argsEscaped bool, w
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/auth
 func (s *Server) handleDisableNeonAuthRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -13853,8 +14924,9 @@ func (s *Server) handleDisableNeonAuthRequest(args [2]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -13865,8 +14937,9 @@ func (s *Server) handleDisableNeonAuthRequest(args [2]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -13894,7 +14967,8 @@ func (s *Server) handleDisableNeonAuthRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -13950,6 +15024,9 @@ func (s *Server) handleDisableNeonAuthRequest(args [2]string, argsEscaped bool, 
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/realtime
 func (s *Server) handleDisableProjectBranchRealtimeRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/realtime"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -14110,8 +15187,9 @@ func (s *Server) handleDisableProjectBranchRealtimeRequest(args [2]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -14136,7 +15214,8 @@ func (s *Server) handleDisableProjectBranchRealtimeRequest(args [2]string, argsE
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -14193,6 +15272,9 @@ func (s *Server) handleDisableProjectBranchRealtimeRequest(args [2]string, argsE
 //
 // POST /projects/{project_id}/branches/{branch_id}/realtime
 func (s *Server) handleEnableProjectBranchRealtimeRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/realtime"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -14353,8 +15435,9 @@ func (s *Server) handleEnableProjectBranchRealtimeRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -14365,8 +15448,9 @@ func (s *Server) handleEnableProjectBranchRealtimeRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -14394,7 +15478,8 @@ func (s *Server) handleEnableProjectBranchRealtimeRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -14459,6 +15544,9 @@ func (s *Server) handleEnableProjectBranchRealtimeRequest(args [2]string, argsEs
 //
 // POST /projects/{project_id}/branches/{branch_id}/finalize_restore
 func (s *Server) handleFinalizeRestoreBranchRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/finalize_restore"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -14619,8 +15707,9 @@ func (s *Server) handleFinalizeRestoreBranchRequest(args [2]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -14631,8 +15720,9 @@ func (s *Server) handleFinalizeRestoreBranchRequest(args [2]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -14660,7 +15750,8 @@ func (s *Server) handleFinalizeRestoreBranchRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -14719,6 +15810,9 @@ func (s *Server) handleFinalizeRestoreBranchRequest(args [2]string, argsEscaped 
 //
 // GET /regions
 func (s *Server) handleGetActiveRegionsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/regions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -14879,8 +15973,9 @@ func (s *Server) handleGetActiveRegionsRequest(args [0]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -14901,7 +15996,8 @@ func (s *Server) handleGetActiveRegionsRequest(args [0]string, argsEscaped bool,
 					In:   "query",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -14961,6 +16057,9 @@ func (s *Server) handleGetActiveRegionsRequest(args [0]string, argsEscaped bool,
 //
 // GET /projects/{project_id}/branches/{branch_id}/anonymized_status
 func (s *Server) handleGetAnonymizedBranchStatusRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/anonymized_status"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -15121,8 +16220,9 @@ func (s *Server) handleGetAnonymizedBranchStatusRequest(args [2]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -15147,7 +16247,8 @@ func (s *Server) handleGetAnonymizedBranchStatusRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -15204,6 +16305,9 @@ func (s *Server) handleGetAnonymizedBranchStatusRequest(args [2]string, argsEsca
 //
 // GET /auth
 func (s *Server) handleGetAuthDetailsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/auth"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -15371,6 +16475,7 @@ func (s *Server) handleGetAuthDetailsRequest(args [0]string, argsEscaped bool, w
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -15430,6 +16535,9 @@ func (s *Server) handleGetAuthDetailsRequest(args [0]string, argsEscaped bool, w
 //
 // GET /projects/{project_id}/available_preload_libraries
 func (s *Server) handleGetAvailablePreloadLibrariesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/available_preload_libraries"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -15590,8 +16698,9 @@ func (s *Server) handleGetAvailablePreloadLibrariesRequest(args [1]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -15612,7 +16721,8 @@ func (s *Server) handleGetAvailablePreloadLibrariesRequest(args [1]string, argsE
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -15670,6 +16780,9 @@ func (s *Server) handleGetAvailablePreloadLibrariesRequest(args [1]string, argsE
 //
 // GET /projects/{project_id}/connection_uri
 func (s *Server) handleGetConnectionURIRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/connection_uri"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -15830,8 +16943,9 @@ func (s *Server) handleGetConnectionURIRequest(args [1]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -15872,7 +16986,8 @@ func (s *Server) handleGetConnectionURIRequest(args [1]string, argsEscaped bool,
 					In:   "query",
 				}: params.Pooled,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -15930,18 +17045,26 @@ func (s *Server) handleGetConnectionURIRequest(args [1]string, argsEscaped bool,
 //
 // History starts when the account first ingests branch-level consumption data.
 //
-// The `metrics` query parameter is required. Only these six values are supported on this endpoint:
+// The `metrics` query parameter is required. These values are supported on this endpoint:
 // `compute_unit_seconds`, `root_branch_bytes_month`, `child_branch_bytes_month`,
-// `instant_restore_bytes_month`, `public_network_transfer_bytes`, `private_network_transfer_bytes`.
+// `instant_restore_bytes_month`, `public_network_transfer_bytes`, `private_network_transfer_bytes`,
+// `functions_active_capacity_microseconds`, `functions_waiting_capacity_microseconds`,
+// `functions_invocations`, `functions_egress_bytes`, `ai_gateway_input_tokens`,
+// `ai_gateway_output_tokens`, `ai_gateway_total_tokens`, `ai_gateway_cached_input_tokens`,
+// `ai_gateway_cache_creation_tokens`, `ai_gateway_reasoning_tokens`,
+// `object_storage_network_transfer_bytes`.
 //
-// This endpoint does not support `extra_branches_month` or `snapshot_storage_bytes_month`. Use
-// `GET /consumption_history/v2/projects` for those.
+// This endpoint does not support `extra_branches_month`, `snapshot_storage_bytes_month`, or
+// `object_storage_bytes_month`. Use `GET /consumption_history/v2/projects` for those.
 //
 // Consumption metrics within each branch are returned in ascending time order (oldest first). This
 // request does not wake project computes.
 //
 // GET /consumption_history/v2/branches
 func (s *Server) handleGetConsumptionHistoryPerBranchV2Request(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/consumption_history/v2/branches"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -16102,8 +17225,9 @@ func (s *Server) handleGetConsumptionHistoryPerBranchV2Request(args [0]string, a
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -16156,7 +17280,8 @@ func (s *Server) handleGetConsumptionHistoryPerBranchV2Request(args [0]string, a
 					In:   "query",
 				}: params.Metrics,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -16214,6 +17339,9 @@ func (s *Server) handleGetConsumptionHistoryPerBranchV2Request(args [0]string, a
 //
 // GET /consumption_history/projects
 func (s *Server) handleGetConsumptionHistoryPerProjectRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/consumption_history/projects"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -16374,8 +17502,9 @@ func (s *Server) handleGetConsumptionHistoryPerProjectRequest(args [0]string, ar
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -16428,7 +17557,8 @@ func (s *Server) handleGetConsumptionHistoryPerProjectRequest(args [0]string, ar
 					In:   "query",
 				}: params.Metrics,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -16490,13 +17620,20 @@ func (s *Server) handleGetConsumptionHistoryPerProjectRequest(args [0]string, ar
 // The `metrics` query parameter is required. Supported values: `compute_unit_seconds`,
 // `root_branch_bytes_month`, `child_branch_bytes_month`, `instant_restore_bytes_month`,
 // `public_network_transfer_bytes`, `private_network_transfer_bytes`, `extra_branches_month`,
-// `snapshot_storage_bytes_month`.
+// `snapshot_storage_bytes_month`, `functions_active_capacity_microseconds`,
+// `functions_waiting_capacity_microseconds`, `functions_invocations`, `functions_egress_bytes`,
+// `ai_gateway_input_tokens`, `ai_gateway_output_tokens`, `ai_gateway_total_tokens`,
+// `ai_gateway_cached_input_tokens`, `ai_gateway_cache_creation_tokens`, `ai_gateway_reasoning_tokens`,
+// `object_storage_bytes_month`, `object_storage_network_transfer_bytes`.
 //
 // Consumption metrics within each project are returned in ascending time order (oldest first). This
 // request does not wake project computes.
 //
 // GET /consumption_history/v2/projects
 func (s *Server) handleGetConsumptionHistoryPerProjectV2Request(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/consumption_history/v2/projects"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -16657,8 +17794,9 @@ func (s *Server) handleGetConsumptionHistoryPerProjectV2Request(args [0]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -16707,7 +17845,8 @@ func (s *Server) handleGetConsumptionHistoryPerProjectV2Request(args [0]string, 
 					In:   "query",
 				}: params.Metrics,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -16764,6 +17903,9 @@ func (s *Server) handleGetConsumptionHistoryPerProjectV2Request(args [0]string, 
 //
 // GET /users/me
 func (s *Server) handleGetCurrentUserInfoRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/users/me"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -16931,6 +18073,7 @@ func (s *Server) handleGetCurrentUserInfoRequest(args [0]string, argsEscaped boo
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -16990,6 +18133,9 @@ func (s *Server) handleGetCurrentUserInfoRequest(args [0]string, argsEscaped boo
 //
 // GET /users/me/organizations
 func (s *Server) handleGetCurrentUserOrganizationsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/users/me/organizations"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -17157,6 +18303,7 @@ func (s *Server) handleGetCurrentUserOrganizationsRequest(args [0]string, argsEs
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -17216,6 +18363,9 @@ func (s *Server) handleGetCurrentUserOrganizationsRequest(args [0]string, argsEs
 //
 // GET /projects/{project_id}/branches/{branch_id}/masking_rules
 func (s *Server) handleGetMaskingRulesRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/masking_rules"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -17376,8 +18526,9 @@ func (s *Server) handleGetMaskingRulesRequest(args [2]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -17402,7 +18553,8 @@ func (s *Server) handleGetMaskingRulesRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -17459,6 +18611,9 @@ func (s *Server) handleGetMaskingRulesRequest(args [2]string, argsEscaped bool, 
 //
 // GET /projects/{project_id}/branches/{branch_id}/auth
 func (s *Server) handleGetNeonAuthRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -17619,8 +18774,9 @@ func (s *Server) handleGetNeonAuthRequest(args [2]string, argsEscaped bool, w ht
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -17645,7 +18801,8 @@ func (s *Server) handleGetNeonAuthRequest(args [2]string, argsEscaped bool, w ht
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -17702,6 +18859,9 @@ func (s *Server) handleGetNeonAuthRequest(args [2]string, argsEscaped bool, w ht
 //
 // GET /projects/{project_id}/branches/{branch_id}/auth/allow_localhost
 func (s *Server) handleGetNeonAuthAllowLocalhostRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/allow_localhost"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -17862,8 +19022,9 @@ func (s *Server) handleGetNeonAuthAllowLocalhostRequest(args [2]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -17888,7 +19049,8 @@ func (s *Server) handleGetNeonAuthAllowLocalhostRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -17945,6 +19107,9 @@ func (s *Server) handleGetNeonAuthAllowLocalhostRequest(args [2]string, argsEsca
 //
 // GET /projects/{project_id}/branches/{branch_id}/auth/email_and_password
 func (s *Server) handleGetNeonAuthEmailAndPasswordConfigRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/email_and_password"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -18105,8 +19270,9 @@ func (s *Server) handleGetNeonAuthEmailAndPasswordConfigRequest(args [2]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -18131,7 +19297,8 @@ func (s *Server) handleGetNeonAuthEmailAndPasswordConfigRequest(args [2]string, 
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -18188,6 +19355,9 @@ func (s *Server) handleGetNeonAuthEmailAndPasswordConfigRequest(args [2]string, 
 //
 // GET /projects/{project_id}/branches/{branch_id}/auth/email_provider
 func (s *Server) handleGetNeonAuthEmailProviderRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/email_provider"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -18348,8 +19518,9 @@ func (s *Server) handleGetNeonAuthEmailProviderRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -18374,7 +19545,8 @@ func (s *Server) handleGetNeonAuthEmailProviderRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -18433,6 +19605,9 @@ func (s *Server) handleGetNeonAuthEmailProviderRequest(args [2]string, argsEscap
 //
 // GET /projects/{project_id}/auth/email_server
 func (s *Server) handleGetNeonAuthEmailServerRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/email_server"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -18593,8 +19768,9 @@ func (s *Server) handleGetNeonAuthEmailServerRequest(args [1]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -18615,7 +19791,8 @@ func (s *Server) handleGetNeonAuthEmailServerRequest(args [1]string, argsEscaped
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -18665,6 +19842,506 @@ func (s *Server) handleGetNeonAuthEmailServerRequest(args [1]string, argsEscaped
 	}
 }
 
+// handleGetNeonAuthOAuthClientRequest handles getNeonAuthOAuthClient operation.
+//
+// Returns an OAuth client registered with the branch's Neon Auth OAuth provider. The client secret is
+// never returned.
+//
+// GET /projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}
+func (s *Server) handleGetNeonAuthOAuthClientRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getNeonAuthOAuthClient"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetNeonAuthOAuthClientOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: GetNeonAuthOAuthClientOperation,
+			ID:   "getNeonAuthOAuthClient",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, GetNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, GetNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, GetNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeGetNeonAuthOAuthClientParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *NeonAuthOAuthClient
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    GetNeonAuthOAuthClientOperation,
+			OperationSummary: "Retrieve an OAuth client",
+			OperationID:      "getNeonAuthOAuthClient",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "project_id",
+					In:   "path",
+				}: params.ProjectID,
+				{
+					Name: "branch_id",
+					In:   "path",
+				}: params.BranchID,
+				{
+					Name: "client_id",
+					In:   "path",
+				}: params.ClientID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = GetNeonAuthOAuthClientParams
+			Response = *NeonAuthOAuthClient
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackGetNeonAuthOAuthClientParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.GetNeonAuthOAuthClient(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.GetNeonAuthOAuthClient(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeGetNeonAuthOAuthClientResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleGetNeonAuthOAuthProviderPluginRequest handles getNeonAuthOAuthProviderPlugin operation.
+//
+// Returns the OAuth provider plugin configuration for Neon Auth. The OAuth provider plugin lets Neon
+// Auth act as an OAuth 2.1 authorization server for your own clients, such as MCP clients.
+//
+// GET /projects/{project_id}/branches/{branch_id}/auth/plugins/oauth-provider
+func (s *Server) handleGetNeonAuthOAuthProviderPluginRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/plugins/oauth-provider"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getNeonAuthOAuthProviderPlugin"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/projects/{project_id}/branches/{branch_id}/auth/plugins/oauth-provider"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetNeonAuthOAuthProviderPluginOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: GetNeonAuthOAuthProviderPluginOperation,
+			ID:   "getNeonAuthOAuthProviderPlugin",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, GetNeonAuthOAuthProviderPluginOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, GetNeonAuthOAuthProviderPluginOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, GetNeonAuthOAuthProviderPluginOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeGetNeonAuthOAuthProviderPluginParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *NeonAuthOAuthProviderConfig
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    GetNeonAuthOAuthProviderPluginOperation,
+			OperationSummary: "Retrieve OAuth provider plugin configuration",
+			OperationID:      "getNeonAuthOAuthProviderPlugin",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "project_id",
+					In:   "path",
+				}: params.ProjectID,
+				{
+					Name: "branch_id",
+					In:   "path",
+				}: params.BranchID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = GetNeonAuthOAuthProviderPluginParams
+			Response = *NeonAuthOAuthProviderConfig
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackGetNeonAuthOAuthProviderPluginParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.GetNeonAuthOAuthProviderPlugin(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.GetNeonAuthOAuthProviderPlugin(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeGetNeonAuthOAuthProviderPluginResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleGetNeonAuthPhoneNumberPluginRequest handles getNeonAuthPhoneNumberPlugin operation.
 //
 // Returns the phone number plugin configuration for Neon Auth. The phone number plugin enables
@@ -18672,6 +20349,9 @@ func (s *Server) handleGetNeonAuthEmailServerRequest(args [1]string, argsEscaped
 //
 // GET /projects/{project_id}/branches/{branch_id}/auth/plugins/phone-number
 func (s *Server) handleGetNeonAuthPhoneNumberPluginRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/plugins/phone-number"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -18832,8 +20512,9 @@ func (s *Server) handleGetNeonAuthPhoneNumberPluginRequest(args [2]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -18858,7 +20539,8 @@ func (s *Server) handleGetNeonAuthPhoneNumberPluginRequest(args [2]string, argsE
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -18915,6 +20597,9 @@ func (s *Server) handleGetNeonAuthPhoneNumberPluginRequest(args [2]string, argsE
 //
 // GET /projects/{project_id}/branches/{branch_id}/auth/plugins
 func (s *Server) handleGetNeonAuthPluginConfigsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/plugins"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -19075,8 +20760,9 @@ func (s *Server) handleGetNeonAuthPluginConfigsRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -19101,7 +20787,8 @@ func (s *Server) handleGetNeonAuthPluginConfigsRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -19158,6 +20845,9 @@ func (s *Server) handleGetNeonAuthPluginConfigsRequest(args [2]string, argsEscap
 //
 // GET /projects/{project_id}/branches/{branch_id}/auth/webhooks
 func (s *Server) handleGetNeonAuthWebhookConfigRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/webhooks"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -19318,8 +21008,9 @@ func (s *Server) handleGetNeonAuthWebhookConfigRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -19344,7 +21035,8 @@ func (s *Server) handleGetNeonAuthWebhookConfigRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -19400,6 +21092,9 @@ func (s *Server) handleGetNeonAuthWebhookConfigRequest(args [2]string, argsEscap
 //
 // GET /organizations/{org_id}
 func (s *Server) handleGetOrganizationRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -19560,8 +21255,9 @@ func (s *Server) handleGetOrganizationRequest(args [1]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -19582,7 +21278,8 @@ func (s *Server) handleGetOrganizationRequest(args [1]string, argsEscaped bool, 
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -19638,6 +21335,9 @@ func (s *Server) handleGetOrganizationRequest(args [1]string, argsEscaped bool, 
 //
 // GET /organizations/{org_id}/invitations
 func (s *Server) handleGetOrganizationInvitationsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/invitations"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -19798,8 +21498,9 @@ func (s *Server) handleGetOrganizationInvitationsRequest(args [1]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -19820,7 +21521,8 @@ func (s *Server) handleGetOrganizationInvitationsRequest(args [1]string, argsEsc
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -19876,6 +21578,9 @@ func (s *Server) handleGetOrganizationInvitationsRequest(args [1]string, argsEsc
 //
 // GET /organizations/{org_id}/members/{member_id}
 func (s *Server) handleGetOrganizationMemberRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/members/{member_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -20036,8 +21741,9 @@ func (s *Server) handleGetOrganizationMemberRequest(args [2]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -20062,7 +21768,8 @@ func (s *Server) handleGetOrganizationMemberRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.MemberID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -20118,6 +21825,9 @@ func (s *Server) handleGetOrganizationMemberRequest(args [2]string, argsEscaped 
 //
 // GET /organizations/{org_id}/members
 func (s *Server) handleGetOrganizationMembersRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/members"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -20278,8 +21988,9 @@ func (s *Server) handleGetOrganizationMembersRequest(args [1]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -20316,7 +22027,8 @@ func (s *Server) handleGetOrganizationMembersRequest(args [1]string, argsEscaped
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -20368,12 +22080,19 @@ func (s *Server) handleGetOrganizationMembersRequest(args [1]string, argsEscaped
 
 // handleGetOrganizationSpendingLimitRequest handles getOrganizationSpendingLimit operation.
 //
-// Returns the configured monthly spending limit for the specified organization.
-// `spending_limit_cents: null` indicates that no limit is currently set. Available to organization
-// members with read access on Launch and Scale plans only.
+// Returns the organization's monthly spending notification threshold, in cents. Neon emails
+// organization admins when monthly charges reach 80% and 100% of the threshold. The threshold is an
+// alert only: it doesn't cap spending or suspend computes. `spending_limit_cents: null` indicates that
+// no threshold is set. Available to organization members with read access on Launch and Scale plans
+// only. Other plans return `422`. See [Spending notifications].
 //
 // GET /organizations/{org_id}/billing/spending_limit
+//
+// [Spending notifications]: https://neon.com/docs/introduction/spending-notifications
 func (s *Server) handleGetOrganizationSpendingLimitRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/billing/spending_limit"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -20534,8 +22253,9 @@ func (s *Server) handleGetOrganizationSpendingLimitRequest(args [1]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -20546,7 +22266,7 @@ func (s *Server) handleGetOrganizationSpendingLimitRequest(args [1]string, argsE
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    GetOrganizationSpendingLimitOperation,
-			OperationSummary: "Retrieve organization spending limit",
+			OperationSummary: "Retrieve organization spending notification threshold",
 			OperationID:      "getOrganizationSpendingLimit",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -20556,7 +22276,8 @@ func (s *Server) handleGetOrganizationSpendingLimitRequest(args [1]string, argsE
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -20612,6 +22333,9 @@ func (s *Server) handleGetOrganizationSpendingLimitRequest(args [1]string, argsE
 //
 // GET /organizations/{org_id}/vpc/region/{region_id}/vpc_endpoints/{vpc_endpoint_id}
 func (s *Server) handleGetOrganizationVPCEndpointDetailsRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/vpc/region/{region_id}/vpc_endpoints/{vpc_endpoint_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -20772,8 +22496,9 @@ func (s *Server) handleGetOrganizationVPCEndpointDetailsRequest(args [3]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -20802,7 +22527,8 @@ func (s *Server) handleGetOrganizationVPCEndpointDetailsRequest(args [3]string, 
 					In:   "path",
 				}: params.VpcEndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -20855,10 +22581,15 @@ func (s *Server) handleGetOrganizationVPCEndpointDetailsRequest(args [3]string, 
 // handleGetProjectRequest handles getProject operation.
 //
 // Retrieves information about the specified project. Returned details include the project settings,
-// compute configuration, history retention, owner information, and current usage metrics.
+// compute configuration, history retention, owner information, and current usage metrics. The usage
+// metrics are not intended for billing or metering. For billing, use
+// `/consumption_history/v2/projects`.
 //
 // GET /projects/{project_id}
 func (s *Server) handleGetProjectRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -21019,8 +22750,9 @@ func (s *Server) handleGetProjectRequest(args [1]string, argsEscaped bool, w htt
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -21041,7 +22773,8 @@ func (s *Server) handleGetProjectRequest(args [1]string, argsEscaped bool, w htt
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -21100,6 +22833,9 @@ func (s *Server) handleGetProjectRequest(args [1]string, argsEscaped bool, w htt
 //
 // GET /projects/{project_id}/advisors
 func (s *Server) handleGetProjectAdvisorSecurityIssuesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/advisors"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -21260,8 +22996,9 @@ func (s *Server) handleGetProjectAdvisorSecurityIssuesRequest(args [1]string, ar
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -21298,7 +23035,8 @@ func (s *Server) handleGetProjectAdvisorSecurityIssuesRequest(args [1]string, ar
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -21354,12 +23092,16 @@ func (s *Server) handleGetProjectAdvisorSecurityIssuesRequest(args [1]string, ar
 //
 // Each Neon project is initially created with a root and default branch named `main`. A project can
 // contain one or more branches. A parent branch is identified by a `parent_id` value, which is the
-// `id` of the parent branch. For related information, see [Manage branches].
+// `id` of the parent branch. For related information, see [Manage branches]. The usage metrics are not
+// intended for billing or metering. For billing, use `/consumption_history/v2/branches`.
 //
 // GET /projects/{project_id}/branches/{branch_id}
 //
 // [Manage branches]: https://neon.com/docs/manage/branches/
 func (s *Server) handleGetProjectBranchRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -21520,8 +23262,9 @@ func (s *Server) handleGetProjectBranchRequest(args [2]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -21546,7 +23289,8 @@ func (s *Server) handleGetProjectBranchRequest(args [2]string, argsEscaped bool,
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -21606,6 +23350,9 @@ func (s *Server) handleGetProjectBranchRequest(args [2]string, argsEscaped bool,
 //
 // GET /projects/{project_id}/branches/{branch_id}/ai_gateway
 func (s *Server) handleGetProjectBranchAiGatewayRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/ai_gateway"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -21766,8 +23513,9 @@ func (s *Server) handleGetProjectBranchAiGatewayRequest(args [2]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -21792,7 +23540,8 @@ func (s *Server) handleGetProjectBranchAiGatewayRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -21848,6 +23597,9 @@ func (s *Server) handleGetProjectBranchAiGatewayRequest(args [2]string, argsEsca
 // inherited from ancestor branches. Served by the user's session (no customer S3 credentials
 // required).
 //
+// For organizations on the per-project role model, downloading object bytes requires the Editor role
+// or higher. Viewers can list objects but not download them.
+//
 // The body is returned as `application/octet-stream` so a browser treats it as a download; the
 // `Content-Length` and `ETag` response headers echo the stored object metadata.
 //
@@ -21860,6 +23612,9 @@ func (s *Server) handleGetProjectBranchAiGatewayRequest(args [2]string, argsEsca
 //
 // GET /projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects/{object_key}/download
 func (s *Server) handleGetProjectBranchBucketObjectRequest(args [4]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects/{object_key}/download"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -22020,8 +23775,9 @@ func (s *Server) handleGetProjectBranchBucketObjectRequest(args [4]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -22054,7 +23810,8 @@ func (s *Server) handleGetProjectBranchBucketObjectRequest(args [4]string, argsE
 					In:   "path",
 				}: params.ObjectKey,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -22111,6 +23868,9 @@ func (s *Server) handleGetProjectBranchBucketObjectRequest(args [4]string, argsE
 //
 // GET /projects/{project_id}/branches/{branch_id}/data-api/{database_name}
 func (s *Server) handleGetProjectBranchDataAPIRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/data-api/{database_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -22271,8 +24031,9 @@ func (s *Server) handleGetProjectBranchDataAPIRequest(args [3]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -22301,7 +24062,8 @@ func (s *Server) handleGetProjectBranchDataAPIRequest(args [3]string, argsEscape
 					In:   "path",
 				}: params.DatabaseName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -22359,6 +24121,9 @@ func (s *Server) handleGetProjectBranchDataAPIRequest(args [3]string, argsEscape
 //
 // [Manage databases]: https://neon.com/docs/manage/databases/
 func (s *Server) handleGetProjectBranchDatabaseRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/databases/{database_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -22519,8 +24284,9 @@ func (s *Server) handleGetProjectBranchDatabaseRequest(args [3]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -22549,7 +24315,8 @@ func (s *Server) handleGetProjectBranchDatabaseRequest(args [3]string, argsEscap
 					In:   "path",
 				}: params.DatabaseName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -22607,6 +24374,9 @@ func (s *Server) handleGetProjectBranchDatabaseRequest(args [3]string, argsEscap
 //
 // GET /projects/{project_id}/branches/{branch_id}/functions/{slug}
 func (s *Server) handleGetProjectBranchFunctionRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/functions/{slug}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -22767,8 +24537,9 @@ func (s *Server) handleGetProjectBranchFunctionRequest(args [3]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -22797,7 +24568,8 @@ func (s *Server) handleGetProjectBranchFunctionRequest(args [3]string, argsEscap
 					In:   "path",
 				}: params.Slug,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -22855,6 +24627,9 @@ func (s *Server) handleGetProjectBranchFunctionRequest(args [3]string, argsEscap
 //
 // GET /projects/{project_id}/branches/{branch_id}/realtime
 func (s *Server) handleGetProjectBranchRealtimeRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/realtime"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -23015,8 +24790,9 @@ func (s *Server) handleGetProjectBranchRealtimeRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -23041,7 +24817,8 @@ func (s *Server) handleGetProjectBranchRealtimeRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -23099,6 +24876,9 @@ func (s *Server) handleGetProjectBranchRealtimeRequest(args [2]string, argsEscap
 //
 // GET /projects/{project_id}/branches/{branch_id}/realtime/secret
 func (s *Server) handleGetProjectBranchRealtimeSecretRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/realtime/secret"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -23259,8 +25039,9 @@ func (s *Server) handleGetProjectBranchRealtimeSecretRequest(args [2]string, arg
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -23285,7 +25066,8 @@ func (s *Server) handleGetProjectBranchRealtimeSecretRequest(args [2]string, arg
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -23344,6 +25126,9 @@ func (s *Server) handleGetProjectBranchRealtimeSecretRequest(args [2]string, arg
 //
 // [Manage roles]: https://neon.com/docs/manage/roles/
 func (s *Server) handleGetProjectBranchRoleRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/roles/{role_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -23504,8 +25289,9 @@ func (s *Server) handleGetProjectBranchRoleRequest(args [3]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -23534,7 +25320,8 @@ func (s *Server) handleGetProjectBranchRoleRequest(args [3]string, argsEscaped b
 					In:   "path",
 				}: params.RoleName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -23593,6 +25380,9 @@ func (s *Server) handleGetProjectBranchRoleRequest(args [3]string, argsEscaped b
 //
 // [Manage roles]: https://neon.com/docs/manage/roles/
 func (s *Server) handleGetProjectBranchRolePasswordRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/roles/{role_name}/reveal_password"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -23753,8 +25543,9 @@ func (s *Server) handleGetProjectBranchRolePasswordRequest(args [3]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -23783,7 +25574,8 @@ func (s *Server) handleGetProjectBranchRolePasswordRequest(args [3]string, argsE
 					In:   "path",
 				}: params.RoleName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -23840,6 +25632,9 @@ func (s *Server) handleGetProjectBranchRolePasswordRequest(args [3]string, argsE
 //
 // GET /projects/{project_id}/branches/{branch_id}/schema
 func (s *Server) handleGetProjectBranchSchemaRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/schema"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -24000,8 +25795,9 @@ func (s *Server) handleGetProjectBranchSchemaRequest(args [2]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -24042,7 +25838,8 @@ func (s *Server) handleGetProjectBranchSchemaRequest(args [2]string, argsEscaped
 					In:   "query",
 				}: params.Format,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -24098,6 +25895,9 @@ func (s *Server) handleGetProjectBranchSchemaRequest(args [2]string, argsEscaped
 //
 // GET /projects/{project_id}/branches/{branch_id}/compare_schema
 func (s *Server) handleGetProjectBranchSchemaComparisonRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/compare_schema"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -24258,8 +26058,9 @@ func (s *Server) handleGetProjectBranchSchemaComparisonRequest(args [2]string, a
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -24308,7 +26109,8 @@ func (s *Server) handleGetProjectBranchSchemaComparisonRequest(args [2]string, a
 					In:   "query",
 				}: params.BaseTimestamp,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -24368,6 +26170,9 @@ func (s *Server) handleGetProjectBranchSchemaComparisonRequest(args [2]string, a
 //
 // GET /projects/{project_id}/branches/{branch_id}/storage
 func (s *Server) handleGetProjectBranchStorageRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/storage"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -24528,8 +26333,9 @@ func (s *Server) handleGetProjectBranchStorageRequest(args [2]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -24554,7 +26360,8 @@ func (s *Server) handleGetProjectBranchStorageRequest(args [2]string, argsEscape
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -24613,6 +26420,9 @@ func (s *Server) handleGetProjectBranchStorageRequest(args [2]string, argsEscape
 //
 // GET /projects/{project_id}/branches/{branch_id}/triggers/{trigger_id}
 func (s *Server) handleGetProjectBranchTriggerRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/triggers/{trigger_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -24773,8 +26583,9 @@ func (s *Server) handleGetProjectBranchTriggerRequest(args [3]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -24803,7 +26614,8 @@ func (s *Server) handleGetProjectBranchTriggerRequest(args [3]string, argsEscape
 					In:   "path",
 				}: params.TriggerID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -24863,6 +26675,9 @@ func (s *Server) handleGetProjectBranchTriggerRequest(args [3]string, argsEscape
 //
 // [Manage computes]: https://neon.com/docs/manage/endpoints/
 func (s *Server) handleGetProjectEndpointRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/endpoints/{endpoint_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -25023,8 +26838,9 @@ func (s *Server) handleGetProjectEndpointRequest(args [2]string, argsEscaped boo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -25049,7 +26865,8 @@ func (s *Server) handleGetProjectEndpointRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.EndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -25106,6 +26923,9 @@ func (s *Server) handleGetProjectEndpointRequest(args [2]string, argsEscaped boo
 //
 // GET /projects/{project_id}/jwks
 func (s *Server) handleGetProjectJWKSRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/jwks"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -25266,8 +27086,9 @@ func (s *Server) handleGetProjectJWKSRequest(args [1]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -25288,7 +27109,8 @@ func (s *Server) handleGetProjectJWKSRequest(args [1]string, argsEscaped bool, w
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -25345,6 +27167,9 @@ func (s *Server) handleGetProjectJWKSRequest(args [1]string, argsEscaped bool, w
 //
 // GET /projects/{project_id}/operations/{operation_id}
 func (s *Server) handleGetProjectOperationRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/operations/{operation_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -25505,8 +27330,9 @@ func (s *Server) handleGetProjectOperationRequest(args [2]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -25531,7 +27357,8 @@ func (s *Server) handleGetProjectOperationRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.OperationID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -25581,12 +27408,268 @@ func (s *Server) handleGetProjectOperationRequest(args [2]string, argsEscaped bo
 	}
 }
 
+// handleGetRegionVPCEndpointServicesRequest handles getRegionVPCEndpointServices operation.
+//
+// Lists the AWS VPC endpoint service names Neon currently offers in the given region, for PrivateLink
+// / Neon Private Networking. Add every name returned for your region when configuring your VPC
+// endpoint. The list is always empty for non-AWS regions, and for AWS regions without PrivateLink.
+//
+// Note: Not all regions are available to all organizations. Pass the `org_id` parameter to check
+// region availability for your organization. Unknown regions, and regions not available to the caller,
+// return 404.
+//
+// GET /regions/{region_id}/vpc_endpoint_services
+func (s *Server) handleGetRegionVPCEndpointServicesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/regions/{region_id}/vpc_endpoint_services"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getRegionVPCEndpointServices"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/regions/{region_id}/vpc_endpoint_services"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), GetRegionVPCEndpointServicesOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: GetRegionVPCEndpointServicesOperation,
+			ID:   "getRegionVPCEndpointServices",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, GetRegionVPCEndpointServicesOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, GetRegionVPCEndpointServicesOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, GetRegionVPCEndpointServicesOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeGetRegionVPCEndpointServicesParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *RegionVPCEndpointServicesResponse
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    GetRegionVPCEndpointServicesOperation,
+			OperationSummary: "List VPC endpoint service names for a region",
+			OperationID:      "getRegionVPCEndpointServices",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "region_id",
+					In:   "path",
+				}: params.RegionID,
+				{
+					Name: "org_id",
+					In:   "query",
+				}: params.OrgID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = GetRegionVPCEndpointServicesParams
+			Response = *RegionVPCEndpointServicesResponse
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackGetRegionVPCEndpointServicesParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.GetRegionVPCEndpointServices(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.GetRegionVPCEndpointServices(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeGetRegionVPCEndpointServicesResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleGetSnapshotScheduleRequest handles getSnapshotSchedule operation.
 //
 // Returns the backup schedule for the specified branch, including the configured snapshot frequencies.
 //
 // GET /projects/{project_id}/branches/{branch_id}/backup_schedule
 func (s *Server) handleGetSnapshotScheduleRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/backup_schedule"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -25747,8 +27830,9 @@ func (s *Server) handleGetSnapshotScheduleRequest(args [2]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -25773,7 +27857,8 @@ func (s *Server) handleGetSnapshotScheduleRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -25829,6 +27914,9 @@ func (s *Server) handleGetSnapshotScheduleRequest(args [2]string, argsEscaped bo
 //
 // POST /projects/{project_id}/permissions
 func (s *Server) handleGrantPermissionToProjectRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/permissions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -25989,8 +28077,9 @@ func (s *Server) handleGrantPermissionToProjectRequest(args [1]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -26001,8 +28090,9 @@ func (s *Server) handleGrantPermissionToProjectRequest(args [1]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -26026,7 +28116,8 @@ func (s *Server) handleGrantPermissionToProjectRequest(args [1]string, argsEscap
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -26086,6 +28177,9 @@ func (s *Server) handleGrantPermissionToProjectRequest(args [1]string, argsEscap
 //
 // [Manage API keys]: https://neon.com/docs/manage/api-keys/
 func (s *Server) handleListApiKeysRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/api_keys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -26253,6 +28347,7 @@ func (s *Server) handleListApiKeysRequest(args [0]string, argsEscaped bool, w ht
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -26309,6 +28404,9 @@ func (s *Server) handleListApiKeysRequest(args [0]string, argsEscaped bool, w ht
 //
 // GET /projects/{project_id}/branches/{branch_id}/auth/oauth_providers
 func (s *Server) handleListBranchNeonAuthOauthProvidersRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth_providers"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -26469,8 +28567,9 @@ func (s *Server) handleListBranchNeonAuthOauthProvidersRequest(args [2]string, a
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -26495,7 +28594,8 @@ func (s *Server) handleListBranchNeonAuthOauthProvidersRequest(args [2]string, a
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -26552,6 +28652,9 @@ func (s *Server) handleListBranchNeonAuthOauthProvidersRequest(args [2]string, a
 //
 // GET /projects/{project_id}/branches/{branch_id}/auth/domains
 func (s *Server) handleListBranchNeonAuthTrustedDomainsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/domains"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -26712,8 +28815,9 @@ func (s *Server) handleListBranchNeonAuthTrustedDomainsRequest(args [2]string, a
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -26738,7 +28842,8 @@ func (s *Server) handleListBranchNeonAuthTrustedDomainsRequest(args [2]string, a
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -26796,6 +28901,9 @@ func (s *Server) handleListBranchNeonAuthTrustedDomainsRequest(args [2]string, a
 //
 // GET /projects/{project_id}/branches/{branch_id}/credentials
 func (s *Server) handleListCredentialsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/credentials"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -26956,8 +29064,9 @@ func (s *Server) handleListCredentialsRequest(args [2]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -26982,7 +29091,8 @@ func (s *Server) handleListCredentialsRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -27041,6 +29151,9 @@ func (s *Server) handleListCredentialsRequest(args [2]string, argsEscaped bool, 
 //
 // GET /projects/{project_id}/auth/integrations
 func (s *Server) handleListNeonAuthIntegrationsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/integrations"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -27201,8 +29314,9 @@ func (s *Server) handleListNeonAuthIntegrationsRequest(args [1]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -27223,7 +29337,8 @@ func (s *Server) handleListNeonAuthIntegrationsRequest(args [1]string, argsEscap
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -27273,6 +29388,254 @@ func (s *Server) handleListNeonAuthIntegrationsRequest(args [1]string, argsEscap
 	}
 }
 
+// handleListNeonAuthOAuthClientsRequest handles listNeonAuthOAuthClients operation.
+//
+// Lists the OAuth clients registered for the branch's Neon Auth OAuth provider. Client secrets are
+// never returned.
+//
+// GET /projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients
+func (s *Server) handleListNeonAuthOAuthClientsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("listNeonAuthOAuthClients"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), ListNeonAuthOAuthClientsOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: ListNeonAuthOAuthClientsOperation,
+			ID:   "listNeonAuthOAuthClients",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, ListNeonAuthOAuthClientsOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, ListNeonAuthOAuthClientsOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, ListNeonAuthOAuthClientsOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeListNeonAuthOAuthClientsParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *ListNeonAuthOAuthClientsResponse
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    ListNeonAuthOAuthClientsOperation,
+			OperationSummary: "List OAuth clients",
+			OperationID:      "listNeonAuthOAuthClients",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "project_id",
+					In:   "path",
+				}: params.ProjectID,
+				{
+					Name: "branch_id",
+					In:   "path",
+				}: params.BranchID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = ListNeonAuthOAuthClientsParams
+			Response = *ListNeonAuthOAuthClientsResponse
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackListNeonAuthOAuthClientsParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.ListNeonAuthOAuthClients(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.ListNeonAuthOAuthClients(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeListNeonAuthOAuthClientsResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleListNeonAuthOauthProvidersRequest handles listNeonAuthOauthProviders operation.
 //
 // Deprecated. Use `/projects/{project_id}/branches/{branch_id}/auth/oauth_providers` instead. Removal
@@ -27282,6 +29645,9 @@ func (s *Server) handleListNeonAuthIntegrationsRequest(args [1]string, argsEscap
 //
 // GET /projects/{project_id}/auth/oauth_providers
 func (s *Server) handleListNeonAuthOauthProvidersRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/oauth_providers"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -27442,8 +29808,9 @@ func (s *Server) handleListNeonAuthOauthProvidersRequest(args [1]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -27464,7 +29831,8 @@ func (s *Server) handleListNeonAuthOauthProvidersRequest(args [1]string, argsEsc
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -27523,6 +29891,9 @@ func (s *Server) handleListNeonAuthOauthProvidersRequest(args [1]string, argsEsc
 //
 // GET /projects/{project_id}/auth/domains
 func (s *Server) handleListNeonAuthRedirectURIWhitelistDomainsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/domains"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -27683,8 +30054,9 @@ func (s *Server) handleListNeonAuthRedirectURIWhitelistDomainsRequest(args [1]st
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -27705,7 +30077,8 @@ func (s *Server) handleListNeonAuthRedirectURIWhitelistDomainsRequest(args [1]st
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -27765,6 +30138,9 @@ func (s *Server) handleListNeonAuthRedirectURIWhitelistDomainsRequest(args [1]st
 //
 // [Manage API keys]: https://neon.com/docs/manage/api-keys/
 func (s *Server) handleListOrgApiKeysRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/api_keys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -27925,8 +30301,9 @@ func (s *Server) handleListOrgApiKeysRequest(args [1]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -27947,7 +30324,8 @@ func (s *Server) handleListOrgApiKeysRequest(args [1]string, argsEscaped bool, w
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -28003,6 +30381,9 @@ func (s *Server) handleListOrgApiKeysRequest(args [1]string, argsEscaped bool, w
 //
 // GET /organizations/{org_id}/vpc/region/{region_id}/vpc_endpoints
 func (s *Server) handleListOrganizationVPCEndpointsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/vpc/region/{region_id}/vpc_endpoints"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -28163,8 +30544,9 @@ func (s *Server) handleListOrganizationVPCEndpointsRequest(args [2]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -28189,7 +30571,8 @@ func (s *Server) handleListOrganizationVPCEndpointsRequest(args [2]string, argsE
 					In:   "path",
 				}: params.RegionID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -28245,6 +30628,9 @@ func (s *Server) handleListOrganizationVPCEndpointsRequest(args [2]string, argsE
 //
 // GET /organizations/{org_id}/vpc/vpc_endpoints
 func (s *Server) handleListOrganizationVPCEndpointsAllRegionsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/vpc/vpc_endpoints"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -28405,8 +30791,9 @@ func (s *Server) handleListOrganizationVPCEndpointsAllRegionsRequest(args [1]str
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -28427,7 +30814,8 @@ func (s *Server) handleListOrganizationVPCEndpointsAllRegionsRequest(args [1]str
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -28490,6 +30878,9 @@ func (s *Server) handleListOrganizationVPCEndpointsAllRegionsRequest(args [1]str
 //
 // GET /projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects
 func (s *Server) handleListProjectBranchBucketObjectsRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -28650,8 +31041,9 @@ func (s *Server) handleListProjectBranchBucketObjectsRequest(args [3]string, arg
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -28696,7 +31088,8 @@ func (s *Server) handleListProjectBranchBucketObjectsRequest(args [3]string, arg
 					In:   "path",
 				}: params.BucketName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -28755,6 +31148,9 @@ func (s *Server) handleListProjectBranchBucketObjectsRequest(args [3]string, arg
 //
 // GET /projects/{project_id}/branches/{branch_id}/buckets
 func (s *Server) handleListProjectBranchBucketsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/buckets"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -28915,8 +31311,9 @@ func (s *Server) handleListProjectBranchBucketsRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -28941,7 +31338,8 @@ func (s *Server) handleListProjectBranchBucketsRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -28999,6 +31397,9 @@ func (s *Server) handleListProjectBranchBucketsRequest(args [2]string, argsEscap
 //
 // GET /projects/{project_id}/branches/{branch_id}/custom-domains
 func (s *Server) handleListProjectBranchCustomDomainsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/custom-domains"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -29159,8 +31560,9 @@ func (s *Server) handleListProjectBranchCustomDomainsRequest(args [2]string, arg
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -29193,7 +31595,8 @@ func (s *Server) handleListProjectBranchCustomDomainsRequest(args [2]string, arg
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -29252,6 +31655,9 @@ func (s *Server) handleListProjectBranchCustomDomainsRequest(args [2]string, arg
 //
 // [Manage databases]: https://neon.com/docs/manage/databases/
 func (s *Server) handleListProjectBranchDatabasesRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/databases"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -29412,8 +31818,9 @@ func (s *Server) handleListProjectBranchDatabasesRequest(args [2]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -29438,7 +31845,8 @@ func (s *Server) handleListProjectBranchDatabasesRequest(args [2]string, argsEsc
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -29495,6 +31903,9 @@ func (s *Server) handleListProjectBranchDatabasesRequest(args [2]string, argsEsc
 //
 // GET /projects/{project_id}/branches/{branch_id}/endpoints
 func (s *Server) handleListProjectBranchEndpointsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/endpoints"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -29655,8 +32066,9 @@ func (s *Server) handleListProjectBranchEndpointsRequest(args [2]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -29681,7 +32093,8 @@ func (s *Server) handleListProjectBranchEndpointsRequest(args [2]string, argsEsc
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -29739,6 +32152,9 @@ func (s *Server) handleListProjectBranchEndpointsRequest(args [2]string, argsEsc
 //
 // GET /projects/{project_id}/branches/{branch_id}/functions
 func (s *Server) handleListProjectBranchFunctionsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/functions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -29899,8 +32315,9 @@ func (s *Server) handleListProjectBranchFunctionsRequest(args [2]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -29933,7 +32350,8 @@ func (s *Server) handleListProjectBranchFunctionsRequest(args [2]string, argsEsc
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -29996,6 +32414,9 @@ func (s *Server) handleListProjectBranchFunctionsRequest(args [2]string, argsEsc
 //
 // GET /projects/{project_id}/branches/{branch_id}/logs/fields/{field_name}/values
 func (s *Server) handleListProjectBranchLogFieldValuesRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/logs/fields/{field_name}/values"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -30156,8 +32577,9 @@ func (s *Server) handleListProjectBranchLogFieldValuesRequest(args [3]string, ar
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -30206,7 +32628,8 @@ func (s *Server) handleListProjectBranchLogFieldValuesRequest(args [3]string, ar
 					In:   "path",
 				}: params.FieldName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -30268,6 +32691,9 @@ func (s *Server) handleListProjectBranchLogFieldValuesRequest(args [3]string, ar
 //
 // GET /projects/{project_id}/branches/{branch_id}/logs/fields
 func (s *Server) handleListProjectBranchLogFieldsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/logs/fields"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -30428,8 +32854,9 @@ func (s *Server) handleListProjectBranchLogFieldsRequest(args [2]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -30454,7 +32881,8 @@ func (s *Server) handleListProjectBranchLogFieldsRequest(args [2]string, argsEsc
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -30513,6 +32941,9 @@ func (s *Server) handleListProjectBranchLogFieldsRequest(args [2]string, argsEsc
 //
 // [Manage roles]: https://neon.com/docs/manage/roles/
 func (s *Server) handleListProjectBranchRolesRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/roles"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -30673,8 +33104,9 @@ func (s *Server) handleListProjectBranchRolesRequest(args [2]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -30699,7 +33131,8 @@ func (s *Server) handleListProjectBranchRolesRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -30762,6 +33195,9 @@ func (s *Server) handleListProjectBranchRolesRequest(args [2]string, argsEscaped
 //
 // GET /projects/{project_id}/branches/{branch_id}/triggers
 func (s *Server) handleListProjectBranchTriggersRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/triggers"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -30922,8 +33358,9 @@ func (s *Server) handleListProjectBranchTriggersRequest(args [2]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -30948,7 +33385,8 @@ func (s *Server) handleListProjectBranchTriggersRequest(args [2]string, argsEsca
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -31011,6 +33449,9 @@ func (s *Server) handleListProjectBranchTriggersRequest(args [2]string, argsEsca
 //
 // [Manage branches]: https://neon.com/docs/manage/branches/
 func (s *Server) handleListProjectBranchesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -31171,8 +33612,9 @@ func (s *Server) handleListProjectBranchesRequest(args [1]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -31217,7 +33659,8 @@ func (s *Server) handleListProjectBranchesRequest(args [1]string, argsEscaped bo
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -31276,6 +33719,9 @@ func (s *Server) handleListProjectBranchesRequest(args [1]string, argsEscaped bo
 //
 // [Manage computes]: https://neon.com/docs/manage/endpoints/
 func (s *Server) handleListProjectEndpointsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/endpoints"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -31436,8 +33882,9 @@ func (s *Server) handleListProjectEndpointsRequest(args [1]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -31458,7 +33905,8 @@ func (s *Server) handleListProjectEndpointsRequest(args [1]string, argsEscaped b
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -31517,6 +33965,9 @@ func (s *Server) handleListProjectEndpointsRequest(args [1]string, argsEscaped b
 //
 // GET /projects/{project_id}/members
 func (s *Server) handleListProjectMembersRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/members"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -31677,8 +34128,9 @@ func (s *Server) handleListProjectMembersRequest(args [1]string, argsEscaped boo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -31707,7 +34159,8 @@ func (s *Server) handleListProjectMembersRequest(args [1]string, argsEscaped boo
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -31767,6 +34220,9 @@ func (s *Server) handleListProjectMembersRequest(args [1]string, argsEscaped boo
 //
 // GET /projects/{project_id}/operations
 func (s *Server) handleListProjectOperationsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/operations"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -31927,8 +34383,9 @@ func (s *Server) handleListProjectOperationsRequest(args [1]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -31957,7 +34414,8 @@ func (s *Server) handleListProjectOperationsRequest(args [1]string, argsEscaped 
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -32014,6 +34472,9 @@ func (s *Server) handleListProjectOperationsRequest(args [1]string, argsEscaped 
 //
 // GET /projects/{project_id}/permissions
 func (s *Server) handleListProjectPermissionsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/permissions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -32174,8 +34635,9 @@ func (s *Server) handleListProjectPermissionsRequest(args [1]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -32196,7 +34658,8 @@ func (s *Server) handleListProjectPermissionsRequest(args [1]string, argsEscaped
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -32252,6 +34715,9 @@ func (s *Server) handleListProjectPermissionsRequest(args [1]string, argsEscaped
 //
 // GET /projects/{project_id}/vpc_endpoints
 func (s *Server) handleListProjectVPCEndpointsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/vpc_endpoints"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -32412,8 +34878,9 @@ func (s *Server) handleListProjectVPCEndpointsRequest(args [1]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -32434,7 +34901,8 @@ func (s *Server) handleListProjectVPCEndpointsRequest(args [1]string, argsEscape
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -32496,6 +34964,9 @@ func (s *Server) handleListProjectVPCEndpointsRequest(args [1]string, argsEscape
 // [Manage organizations using the Neon API]: https://neon.com/docs/manage/orgs-api
 // [Manage projects]: https://neon.com/docs/manage/projects/
 func (s *Server) handleListProjectsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -32656,8 +35127,9 @@ func (s *Server) handleListProjectsRequest(args [0]string, argsEscaped bool, w h
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -32698,7 +35170,8 @@ func (s *Server) handleListProjectsRequest(args [0]string, argsEscaped bool, w h
 					In:   "query",
 				}: params.Recoverable,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -32757,6 +35230,9 @@ func (s *Server) handleListProjectsRequest(args [0]string, argsEscaped bool, w h
 //
 // [Manage projects]: https://neon.com/docs/manage/projects/
 func (s *Server) handleListSharedProjectsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/shared"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -32917,8 +35393,9 @@ func (s *Server) handleListSharedProjectsRequest(args [0]string, argsEscaped boo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -32951,7 +35428,8 @@ func (s *Server) handleListSharedProjectsRequest(args [0]string, argsEscaped boo
 					In:   "query",
 				}: params.Timeout,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -33008,6 +35486,9 @@ func (s *Server) handleListSharedProjectsRequest(args [0]string, argsEscaped boo
 //
 // GET /projects/{project_id}/snapshots
 func (s *Server) handleListSnapshotsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/snapshots"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -33168,8 +35649,9 @@ func (s *Server) handleListSnapshotsRequest(args [1]string, argsEscaped bool, w 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -33190,7 +35672,8 @@ func (s *Server) handleListSnapshotsRequest(args [1]string, argsEscaped bool, w 
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -33249,7 +35732,8 @@ func (s *Server) handleListSnapshotsRequest(args [1]string, argsEscaped bool, w 
 //   - `upload` returns a presigned `PUT` URL (the caller `PUT`s the file bytes straight to `url` with
 //     the returned `headers`). Authorized with project write access.
 //   - `download` returns a presigned `GET` URL (the caller `GET`s the bytes straight from `url`).
-//     Authorized with project read access.
+//     Authorized with project read access. For organizations on the per-project role model, it also
+//     requires the Editor role or higher, because the URL grants access to the object's bytes.
 //
 // The platform mints a short-lived credential and builds the SigV4-signed URL against the branch's S3
 // data-plane host, returning it together with the HTTP method, any headers the caller must echo, and
@@ -33261,6 +35745,9 @@ func (s *Server) handleListSnapshotsRequest(args [1]string, argsEscaped bool, w 
 //
 // POST /projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects/{object_key}/presign
 func (s *Server) handlePresignProjectBranchBucketObjectRequest(args [4]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects/{object_key}/presign"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -33421,8 +35908,9 @@ func (s *Server) handlePresignProjectBranchBucketObjectRequest(args [4]string, a
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -33433,8 +35921,9 @@ func (s *Server) handlePresignProjectBranchBucketObjectRequest(args [4]string, a
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -33470,7 +35959,8 @@ func (s *Server) handlePresignProjectBranchBucketObjectRequest(args [4]string, a
 					In:   "path",
 				}: params.ObjectKey,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -33533,6 +36023,12 @@ func (s *Server) handlePresignProjectBranchBucketObjectRequest(args [4]string, a
 // any structured filter is rejected rather than silently ignored; `limit`, `sort_order`, and the time
 // window still apply, because those bound the query rather than form part of the expression.
 //
+// `source=neon_auth` returns a 404 `telemetry_not_enabled` response when Neon Auth logs are not
+// enabled for this project.
+//
+// `source=ai_gateway` returns a 404 `telemetry_not_enabled` response when AI Gateway logs are not
+// enabled for this project.
+//
 // Give the window either as `since` — a duration ending at `end_time`, or at the current time when
 // `end_time` is omitted — or as an explicit `start_time`. Supplying both is rejected.
 //
@@ -33547,6 +36043,9 @@ func (s *Server) handlePresignProjectBranchBucketObjectRequest(args [4]string, a
 //
 // POST /projects/{project_id}/branches/{branch_id}/logs/query
 func (s *Server) handleQueryProjectBranchLogsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/logs/query"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -33707,8 +36206,9 @@ func (s *Server) handleQueryProjectBranchLogsRequest(args [2]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -33719,8 +36219,9 @@ func (s *Server) handleQueryProjectBranchLogsRequest(args [2]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -33748,7 +36249,8 @@ func (s *Server) handleQueryProjectBranchLogsRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -33806,6 +36308,9 @@ func (s *Server) handleQueryProjectBranchLogsRequest(args [2]string, argsEscaped
 //
 // POST /projects/{project_id}/recover
 func (s *Server) handleRecoverProjectRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/recover"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -33966,8 +36471,9 @@ func (s *Server) handleRecoverProjectRequest(args [1]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -33988,7 +36494,8 @@ func (s *Server) handleRecoverProjectRequest(args [1]string, argsEscaped bool, w
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -34050,10 +36557,17 @@ func (s *Server) handleRecoverProjectRequest(args [1]string, argsEscaped bool, w
 // request. A domain already registered to another resource is rejected with `409` and no detail about
 // the owner. Re-registering the same domain for the same entity is idempotent.
 //
+// For organizations on the per-project role model, registering a custom domain requires the project
+// Admin role. Other callers receive `403` with code `CUSTOM_DOMAIN_ADMIN_REQUIRED`. Organization API
+// keys keep write-level access.
+//
 // Note: This endpoint is currently in Beta.
 //
 // POST /projects/{project_id}/branches/{branch_id}/custom-domains
 func (s *Server) handleRegisterProjectBranchCustomDomainRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/custom-domains"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -34214,8 +36728,9 @@ func (s *Server) handleRegisterProjectBranchCustomDomainRequest(args [2]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -34226,8 +36741,9 @@ func (s *Server) handleRegisterProjectBranchCustomDomainRequest(args [2]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -34255,7 +36771,8 @@ func (s *Server) handleRegisterProjectBranchCustomDomainRequest(args [2]string, 
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -34312,6 +36829,9 @@ func (s *Server) handleRegisterProjectBranchCustomDomainRequest(args [2]string, 
 //
 // DELETE /organizations/{org_id}/members/{member_id}
 func (s *Server) handleRemoveOrganizationMemberRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/members/{member_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -34472,8 +36992,9 @@ func (s *Server) handleRemoveOrganizationMemberRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -34498,7 +37019,8 @@ func (s *Server) handleRemoveOrganizationMemberRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.MemberID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -34556,6 +37078,9 @@ func (s *Server) handleRemoveOrganizationMemberRequest(args [2]string, argsEscap
 //
 // DELETE /projects/{project_id}/members/{member_id}/role
 func (s *Server) handleRemoveProjectMemberRoleRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/members/{member_id}/role"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -34716,8 +37241,9 @@ func (s *Server) handleRemoveProjectMemberRoleRequest(args [2]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -34746,7 +37272,8 @@ func (s *Server) handleRemoveProjectMemberRoleRequest(args [2]string, argsEscape
 					In:   "path",
 				}: params.MemberID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -34809,6 +37336,9 @@ func (s *Server) handleRemoveProjectMemberRoleRequest(args [2]string, argsEscape
 //
 // [Manage roles]: https://neon.com/docs/manage/roles/
 func (s *Server) handleResetProjectBranchRolePasswordRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/roles/{role_name}/reset_password"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -34969,8 +37499,9 @@ func (s *Server) handleResetProjectBranchRolePasswordRequest(args [3]string, arg
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -34999,7 +37530,8 @@ func (s *Server) handleResetProjectBranchRolePasswordRequest(args [3]string, arg
 					In:   "path",
 				}: params.RoleName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -35058,6 +37590,9 @@ func (s *Server) handleResetProjectBranchRolePasswordRequest(args [3]string, arg
 //
 // [Manage computes]: https://neon.com/docs/manage/endpoints/
 func (s *Server) handleRestartProjectEndpointRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/endpoints/{endpoint_id}/restart"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -35218,8 +37753,9 @@ func (s *Server) handleRestartProjectEndpointRequest(args [2]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -35244,7 +37780,8 @@ func (s *Server) handleRestartProjectEndpointRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.EndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -35301,6 +37838,9 @@ func (s *Server) handleRestartProjectEndpointRequest(args [2]string, argsEscaped
 //
 // POST /projects/{project_id}/branches/{branch_id}/restore
 func (s *Server) handleRestoreProjectBranchRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/restore"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -35461,8 +38001,9 @@ func (s *Server) handleRestoreProjectBranchRequest(args [2]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -35473,8 +38014,9 @@ func (s *Server) handleRestoreProjectBranchRequest(args [2]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -35502,7 +38044,8 @@ func (s *Server) handleRestoreProjectBranchRequest(args [2]string, argsEscaped b
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -35559,6 +38102,9 @@ func (s *Server) handleRestoreProjectBranchRequest(args [2]string, argsEscaped b
 //
 // POST /projects/{project_id}/snapshots/{snapshot_id}/restore
 func (s *Server) handleRestoreSnapshotRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/snapshots/{snapshot_id}/restore"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -35719,8 +38265,9 @@ func (s *Server) handleRestoreSnapshotRequest(args [2]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -35731,8 +38278,9 @@ func (s *Server) handleRestoreSnapshotRequest(args [2]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -35764,7 +38312,8 @@ func (s *Server) handleRestoreSnapshotRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.SnapshotID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -35826,10 +38375,16 @@ func (s *Server) handleRestoreSnapshotRequest(args [2]string, argsEscaped bool, 
 // A credential issued before secret retrieval was supported has no recoverable secret and returns 409
 // — rotate it to obtain one.
 //
+// A credential whose AI Gateway policy is managed by Neon can't be revealed and returns 403 with code
+// `AIGW_CREDENTIAL_NEON_MANAGED`.
+//
 // Note: This endpoint is currently in Beta.
 //
 // POST /projects/{project_id}/branches/{branch_id}/credentials/{token_id}/reveal
 func (s *Server) handleRevealCredentialRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/credentials/{token_id}/reveal"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -35990,8 +38545,9 @@ func (s *Server) handleRevealCredentialRequest(args [3]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -36020,7 +38576,8 @@ func (s *Server) handleRevealCredentialRequest(args [3]string, argsEscaped bool,
 					In:   "path",
 				}: params.TokenID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -36079,6 +38636,9 @@ func (s *Server) handleRevealCredentialRequest(args [3]string, argsEscaped bool,
 //
 // [Manage API keys]: https://neon.com/docs/manage/api-keys/
 func (s *Server) handleRevokeApiKeyRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/api_keys/{key_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -36239,8 +38799,9 @@ func (s *Server) handleRevokeApiKeyRequest(args [1]string, argsEscaped bool, w h
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -36261,7 +38822,8 @@ func (s *Server) handleRevokeApiKeyRequest(args [1]string, argsEscaped bool, w h
 					In:   "path",
 				}: params.KeyID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -36319,6 +38881,9 @@ func (s *Server) handleRevokeApiKeyRequest(args [1]string, argsEscaped bool, w h
 //
 // DELETE /projects/{project_id}/branches/{branch_id}/credentials/{token_id}
 func (s *Server) handleRevokeCredentialRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/credentials/{token_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -36479,8 +39044,9 @@ func (s *Server) handleRevokeCredentialRequest(args [3]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -36509,7 +39075,8 @@ func (s *Server) handleRevokeCredentialRequest(args [3]string, argsEscaped bool,
 					In:   "path",
 				}: params.TokenID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -36568,6 +39135,9 @@ func (s *Server) handleRevokeCredentialRequest(args [3]string, argsEscaped bool,
 //
 // [Manage API keys]: https://neon.com/docs/manage/api-keys/
 func (s *Server) handleRevokeOrgApiKeyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/api_keys/{key_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -36728,8 +39298,9 @@ func (s *Server) handleRevokeOrgApiKeyRequest(args [2]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -36754,7 +39325,8 @@ func (s *Server) handleRevokeOrgApiKeyRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -36811,6 +39383,9 @@ func (s *Server) handleRevokeOrgApiKeyRequest(args [2]string, argsEscaped bool, 
 //
 // DELETE /projects/{project_id}/permissions/{permission_id}
 func (s *Server) handleRevokePermissionFromProjectRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/permissions/{permission_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -36971,8 +39546,9 @@ func (s *Server) handleRevokePermissionFromProjectRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -36997,7 +39573,8 @@ func (s *Server) handleRevokePermissionFromProjectRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.PermissionID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -37071,10 +39648,16 @@ func (s *Server) handleRevokePermissionFromProjectRequest(args [2]string, argsEs
 // branch is eligible. Anything else — including the platform-internal `function` and `system`
 // credentials — is reported as not found, indistinguishable from an unknown `token_id`.
 //
+// A credential whose AI Gateway policy is managed by Neon can't be rotated and returns 403 with code
+// `AIGW_CREDENTIAL_NEON_MANAGED`.
+//
 // Note: This endpoint is currently in Beta.
 //
 // POST /projects/{project_id}/branches/{branch_id}/credentials/{token_id}/rotate
 func (s *Server) handleRotateCredentialRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/credentials/{token_id}/rotate"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -37235,8 +39818,9 @@ func (s *Server) handleRotateCredentialRequest(args [3]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -37265,7 +39849,8 @@ func (s *Server) handleRotateCredentialRequest(args [3]string, argsEscaped bool,
 					In:   "path",
 				}: params.TokenID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -37315,6 +39900,258 @@ func (s *Server) handleRotateCredentialRequest(args [3]string, argsEscaped bool,
 	}
 }
 
+// handleRotateNeonAuthOAuthClientSecretRequest handles rotateNeonAuthOAuthClientSecret operation.
+//
+// Generates a new secret for a confidential OAuth client and invalidates the previous one. The new
+// secret is shown only once.
+//
+// POST /projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}/rotate_secret
+func (s *Server) handleRotateNeonAuthOAuthClientSecretRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}/rotate_secret"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("rotateNeonAuthOAuthClientSecret"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}/rotate_secret"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), RotateNeonAuthOAuthClientSecretOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: RotateNeonAuthOAuthClientSecretOperation,
+			ID:   "rotateNeonAuthOAuthClientSecret",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, RotateNeonAuthOAuthClientSecretOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, RotateNeonAuthOAuthClientSecretOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, RotateNeonAuthOAuthClientSecretOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeRotateNeonAuthOAuthClientSecretParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *NeonAuthOAuthClientSecret
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    RotateNeonAuthOAuthClientSecretOperation,
+			OperationSummary: "Rotate an OAuth client secret",
+			OperationID:      "rotateNeonAuthOAuthClientSecret",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "project_id",
+					In:   "path",
+				}: params.ProjectID,
+				{
+					Name: "branch_id",
+					In:   "path",
+				}: params.BranchID,
+				{
+					Name: "client_id",
+					In:   "path",
+				}: params.ClientID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = RotateNeonAuthOAuthClientSecretParams
+			Response = *NeonAuthOAuthClientSecret
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackRotateNeonAuthOAuthClientSecretParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.RotateNeonAuthOAuthClientSecret(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.RotateNeonAuthOAuthClientSecret(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeRotateNeonAuthOAuthClientSecretResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleRotateProjectBranchRealtimeSecretRequest handles rotateProjectBranchRealtimeSecret operation.
 //
 // Replaces the branch's Realtime shared secret. Rotation is asynchronous: once the Realtime state is
@@ -37323,6 +40160,9 @@ func (s *Server) handleRotateCredentialRequest(args [3]string, argsEscaped bool,
 //
 // POST /projects/{project_id}/branches/{branch_id}/realtime/rotate_secret
 func (s *Server) handleRotateProjectBranchRealtimeSecretRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/realtime/rotate_secret"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -37483,8 +40323,9 @@ func (s *Server) handleRotateProjectBranchRealtimeSecretRequest(args [2]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -37509,7 +40350,8 @@ func (s *Server) handleRotateProjectBranchRealtimeSecretRequest(args [2]string, 
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -37571,6 +40413,9 @@ func (s *Server) handleRotateProjectBranchRealtimeSecretRequest(args [2]string, 
 //
 // POST /projects/{project_id}/branches/{branch_id}/auth/email_provider/test
 func (s *Server) handleSendNeonAuthEmailProviderTestRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/email_provider/test"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -37731,8 +40576,9 @@ func (s *Server) handleSendNeonAuthEmailProviderTestRequest(args [2]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -37743,8 +40589,9 @@ func (s *Server) handleSendNeonAuthEmailProviderTestRequest(args [2]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -37772,7 +40619,8 @@ func (s *Server) handleSendNeonAuthEmailProviderTestRequest(args [2]string, args
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -37837,6 +40685,9 @@ func (s *Server) handleSendNeonAuthEmailProviderTestRequest(args [2]string, args
 //
 // POST /projects/{project_id}/branches/{branch_id}/auth/send_test_email
 func (s *Server) handleSendNeonAuthTestEmailRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/send_test_email"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -37997,8 +40848,9 @@ func (s *Server) handleSendNeonAuthTestEmailRequest(args [2]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -38009,8 +40861,9 @@ func (s *Server) handleSendNeonAuthTestEmailRequest(args [2]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -38038,7 +40891,8 @@ func (s *Server) handleSendNeonAuthTestEmailRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -38097,6 +40951,9 @@ func (s *Server) handleSendNeonAuthTestEmailRequest(args [2]string, argsEscaped 
 //
 // [Manage branches]: https://neon.com/docs/manage/branches/
 func (s *Server) handleSetDefaultProjectBranchRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/set_as_default"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -38257,8 +41114,9 @@ func (s *Server) handleSetDefaultProjectBranchRequest(args [2]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -38283,7 +41141,8 @@ func (s *Server) handleSetDefaultProjectBranchRequest(args [2]string, argsEscape
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -38335,13 +41194,19 @@ func (s *Server) handleSetDefaultProjectBranchRequest(args [2]string, argsEscape
 
 // handleSetOrganizationSpendingLimitRequest handles setOrganizationSpendingLimit operation.
 //
-// Sets the monthly spending limit for the specified organization. To remove a previously configured
-// limit, send a DELETE request to this endpoint. When a limit is configured, email notifications are
-// sent at 80% and 100% of the limit. Computes are not suspended when the limit is reached. Available
-// to organization admins on Launch and Scale plans only.
+// Sets a monthly spending notification threshold for the organization, in cents. Neon emails
+// organization admins when monthly charges reach 80% and 100% of the threshold. The threshold is an
+// alert only: computes keep running when it's reached. To remove the threshold, send a DELETE request
+// to this endpoint. Available to organization admins on Launch and Scale plans only. Other plans
+// return `422`. See [Spending notifications].
 //
 // PUT /organizations/{org_id}/billing/spending_limit
+//
+// [Spending notifications]: https://neon.com/docs/introduction/spending-notifications
 func (s *Server) handleSetOrganizationSpendingLimitRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/billing/spending_limit"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -38502,8 +41367,9 @@ func (s *Server) handleSetOrganizationSpendingLimitRequest(args [1]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -38514,8 +41380,9 @@ func (s *Server) handleSetOrganizationSpendingLimitRequest(args [1]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -38529,7 +41396,7 @@ func (s *Server) handleSetOrganizationSpendingLimitRequest(args [1]string, argsE
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SetOrganizationSpendingLimitOperation,
-			OperationSummary: "Set organization spending limit",
+			OperationSummary: "Set organization spending notification threshold",
 			OperationID:      "setOrganizationSpendingLimit",
 			Body:             request,
 			RawBody:          rawBody,
@@ -38539,7 +41406,8 @@ func (s *Server) handleSetOrganizationSpendingLimitRequest(args [1]string, argsE
 					In:   "path",
 				}: params.OrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -38596,6 +41464,9 @@ func (s *Server) handleSetOrganizationSpendingLimitRequest(args [1]string, argsE
 //
 // PUT /projects/{project_id}/members/{member_id}/role
 func (s *Server) handleSetProjectMemberRoleRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/members/{member_id}/role"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -38756,8 +41627,9 @@ func (s *Server) handleSetProjectMemberRoleRequest(args [2]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -38768,8 +41640,9 @@ func (s *Server) handleSetProjectMemberRoleRequest(args [2]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -38801,7 +41674,8 @@ func (s *Server) handleSetProjectMemberRoleRequest(args [2]string, argsEscaped b
 					In:   "path",
 				}: params.MemberID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -38858,6 +41732,9 @@ func (s *Server) handleSetProjectMemberRoleRequest(args [2]string, argsEscaped b
 //
 // PUT /projects/{project_id}/branches/{branch_id}/backup_schedule
 func (s *Server) handleSetSnapshotScheduleRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/backup_schedule"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -39018,8 +41895,9 @@ func (s *Server) handleSetSnapshotScheduleRequest(args [2]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -39030,8 +41908,9 @@ func (s *Server) handleSetSnapshotScheduleRequest(args [2]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -39059,7 +41938,8 @@ func (s *Server) handleSetSnapshotScheduleRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -39119,6 +41999,9 @@ func (s *Server) handleSetSnapshotScheduleRequest(args [2]string, argsEscaped bo
 //
 // POST /projects/{project_id}/branches/{branch_id}/anonymize
 func (s *Server) handleStartAnonymizationRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/anonymize"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -39279,8 +42162,9 @@ func (s *Server) handleStartAnonymizationRequest(args [2]string, argsEscaped boo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -39305,7 +42189,8 @@ func (s *Server) handleStartAnonymizationRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -39367,6 +42252,9 @@ func (s *Server) handleStartAnonymizationRequest(args [2]string, argsEscaped boo
 //
 // [Manage computes]: https://neon.com/docs/manage/endpoints/
 func (s *Server) handleStartProjectEndpointRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/endpoints/{endpoint_id}/start"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -39527,8 +42415,9 @@ func (s *Server) handleStartProjectEndpointRequest(args [2]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -39553,7 +42442,8 @@ func (s *Server) handleStartProjectEndpointRequest(args [2]string, argsEscaped b
 					In:   "path",
 				}: params.EndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -39612,6 +42502,9 @@ func (s *Server) handleStartProjectEndpointRequest(args [2]string, argsEscaped b
 //
 // [Manage computes]: https://neon.com/docs/manage/endpoints/
 func (s *Server) handleSuspendProjectEndpointRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/endpoints/{endpoint_id}/suspend"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -39772,8 +42665,9 @@ func (s *Server) handleSuspendProjectEndpointRequest(args [2]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -39798,7 +42692,8 @@ func (s *Server) handleSuspendProjectEndpointRequest(args [2]string, argsEscaped
 					In:   "path",
 				}: params.EndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -39854,6 +42749,9 @@ func (s *Server) handleSuspendProjectEndpointRequest(args [2]string, argsEscaped
 //
 // POST /projects/auth/transfer_ownership
 func (s *Server) handleTransferNeonAuthProviderProjectRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/auth/transfer_ownership"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -40016,8 +42914,9 @@ func (s *Server) handleTransferNeonAuthProviderProjectRequest(args [0]string, ar
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -40036,6 +42935,7 @@ func (s *Server) handleTransferNeonAuthProviderProjectRequest(args [0]string, ar
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -40093,6 +42993,9 @@ func (s *Server) handleTransferNeonAuthProviderProjectRequest(args [0]string, ar
 //
 // POST /organizations/{source_org_id}/projects/transfer
 func (s *Server) handleTransferProjectsFromOrgToOrgRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{source_org_id}/projects/transfer"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -40253,8 +43156,9 @@ func (s *Server) handleTransferProjectsFromOrgToOrgRequest(args [1]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -40265,8 +43169,9 @@ func (s *Server) handleTransferProjectsFromOrgToOrgRequest(args [1]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -40290,7 +43195,8 @@ func (s *Server) handleTransferProjectsFromOrgToOrgRequest(args [1]string, argsE
 					In:   "path",
 				}: params.SourceOrgID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -40349,6 +43255,9 @@ func (s *Server) handleTransferProjectsFromOrgToOrgRequest(args [1]string, argsE
 //
 // POST /users/me/projects/transfer
 func (s *Server) handleTransferProjectsFromUserToOrgRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/users/me/projects/transfer"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -40511,8 +43420,9 @@ func (s *Server) handleTransferProjectsFromUserToOrgRequest(args [0]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -40531,6 +43441,7 @@ func (s *Server) handleTransferProjectsFromUserToOrgRequest(args [0]string, args
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -40587,6 +43498,9 @@ func (s *Server) handleTransferProjectsFromUserToOrgRequest(args [0]string, args
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/auth/oauth_providers/{oauth_provider_id}
 func (s *Server) handleUpdateBranchNeonAuthOauthProviderRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth_providers/{oauth_provider_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -40747,8 +43661,9 @@ func (s *Server) handleUpdateBranchNeonAuthOauthProviderRequest(args [3]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -40759,8 +43674,9 @@ func (s *Server) handleUpdateBranchNeonAuthOauthProviderRequest(args [3]string, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -40792,7 +43708,8 @@ func (s *Server) handleUpdateBranchNeonAuthOauthProviderRequest(args [3]string, 
 					In:   "path",
 				}: params.OAuthProviderID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -40851,6 +43768,9 @@ func (s *Server) handleUpdateBranchNeonAuthOauthProviderRequest(args [3]string, 
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/masking_rules
 func (s *Server) handleUpdateMaskingRulesRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/masking_rules"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -41011,8 +43931,9 @@ func (s *Server) handleUpdateMaskingRulesRequest(args [2]string, argsEscaped boo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -41023,8 +43944,9 @@ func (s *Server) handleUpdateMaskingRulesRequest(args [2]string, argsEscaped boo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -41052,7 +43974,8 @@ func (s *Server) handleUpdateMaskingRulesRequest(args [2]string, argsEscaped boo
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -41109,6 +44032,9 @@ func (s *Server) handleUpdateMaskingRulesRequest(args [2]string, argsEscaped boo
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/auth/allow_localhost
 func (s *Server) handleUpdateNeonAuthAllowLocalhostRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/allow_localhost"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -41269,8 +44195,9 @@ func (s *Server) handleUpdateNeonAuthAllowLocalhostRequest(args [2]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -41281,8 +44208,9 @@ func (s *Server) handleUpdateNeonAuthAllowLocalhostRequest(args [2]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -41310,7 +44238,8 @@ func (s *Server) handleUpdateNeonAuthAllowLocalhostRequest(args [2]string, argsE
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -41367,6 +44296,9 @@ func (s *Server) handleUpdateNeonAuthAllowLocalhostRequest(args [2]string, argsE
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/auth/config
 func (s *Server) handleUpdateNeonAuthConfigRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/config"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -41527,8 +44459,9 @@ func (s *Server) handleUpdateNeonAuthConfigRequest(args [2]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -41539,8 +44472,9 @@ func (s *Server) handleUpdateNeonAuthConfigRequest(args [2]string, argsEscaped b
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -41568,7 +44502,8 @@ func (s *Server) handleUpdateNeonAuthConfigRequest(args [2]string, argsEscaped b
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -41625,6 +44560,9 @@ func (s *Server) handleUpdateNeonAuthConfigRequest(args [2]string, argsEscaped b
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/auth/email_and_password
 func (s *Server) handleUpdateNeonAuthEmailAndPasswordConfigRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/email_and_password"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -41785,8 +44723,9 @@ func (s *Server) handleUpdateNeonAuthEmailAndPasswordConfigRequest(args [2]strin
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -41797,8 +44736,9 @@ func (s *Server) handleUpdateNeonAuthEmailAndPasswordConfigRequest(args [2]strin
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -41826,7 +44766,8 @@ func (s *Server) handleUpdateNeonAuthEmailAndPasswordConfigRequest(args [2]strin
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -41888,6 +44829,9 @@ func (s *Server) handleUpdateNeonAuthEmailAndPasswordConfigRequest(args [2]strin
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/auth/email_provider
 func (s *Server) handleUpdateNeonAuthEmailProviderRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/email_provider"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -42048,8 +44992,9 @@ func (s *Server) handleUpdateNeonAuthEmailProviderRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -42060,8 +45005,9 @@ func (s *Server) handleUpdateNeonAuthEmailProviderRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -42089,7 +45035,8 @@ func (s *Server) handleUpdateNeonAuthEmailProviderRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -42148,6 +45095,9 @@ func (s *Server) handleUpdateNeonAuthEmailProviderRequest(args [2]string, argsEs
 //
 // PATCH /projects/{project_id}/auth/email_server
 func (s *Server) handleUpdateNeonAuthEmailServerRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/email_server"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -42308,8 +45258,9 @@ func (s *Server) handleUpdateNeonAuthEmailServerRequest(args [1]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -42320,8 +45271,9 @@ func (s *Server) handleUpdateNeonAuthEmailServerRequest(args [1]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -42345,7 +45297,8 @@ func (s *Server) handleUpdateNeonAuthEmailServerRequest(args [1]string, argsEsca
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -42395,6 +45348,271 @@ func (s *Server) handleUpdateNeonAuthEmailServerRequest(args [1]string, argsEsca
 	}
 }
 
+// handleUpdateNeonAuthLogsExportRequest handles updateNeonAuthLogsExport operation.
+//
+// Enables or disables exporting Neon Auth events for the branch to Neon Platform logs. Only supported
+// for Neon Auth (`better_auth`) integrations. When logs export is not available for the project, only
+// disabling is accepted.
+//
+// PATCH /projects/{project_id}/branches/{branch_id}/auth/logs_export
+func (s *Server) handleUpdateNeonAuthLogsExportRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/logs_export"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("updateNeonAuthLogsExport"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.HTTPRouteKey.String("/projects/{project_id}/branches/{branch_id}/auth/logs_export"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), UpdateNeonAuthLogsExportOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: UpdateNeonAuthLogsExportOperation,
+			ID:   "updateNeonAuthLogsExport",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateNeonAuthLogsExportOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, UpdateNeonAuthLogsExportOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, UpdateNeonAuthLogsExportOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeUpdateNeonAuthLogsExportParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeUpdateNeonAuthLogsExportRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *NeonAuthLogsExportConfig
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    UpdateNeonAuthLogsExportOperation,
+			OperationSummary: "Update Neon Auth logs export setting",
+			OperationID:      "updateNeonAuthLogsExport",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "project_id",
+					In:   "path",
+				}: params.ProjectID,
+				{
+					Name: "branch_id",
+					In:   "path",
+				}: params.BranchID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *NeonAuthLogsExportConfig
+			Params   = UpdateNeonAuthLogsExportParams
+			Response = *NeonAuthLogsExportConfig
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackUpdateNeonAuthLogsExportParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.UpdateNeonAuthLogsExport(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.UpdateNeonAuthLogsExport(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeUpdateNeonAuthLogsExportResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleUpdateNeonAuthMagicLinkPluginRequest handles updateNeonAuthMagicLinkPlugin operation.
 //
 // Updates the magic link plugin configuration for Neon Auth. The magic link plugin enables
@@ -42402,6 +45620,9 @@ func (s *Server) handleUpdateNeonAuthEmailServerRequest(args [1]string, argsEsca
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/auth/plugins/magic-link
 func (s *Server) handleUpdateNeonAuthMagicLinkPluginRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/plugins/magic-link"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -42562,8 +45783,9 @@ func (s *Server) handleUpdateNeonAuthMagicLinkPluginRequest(args [2]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -42574,8 +45796,9 @@ func (s *Server) handleUpdateNeonAuthMagicLinkPluginRequest(args [2]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -42603,7 +45826,8 @@ func (s *Server) handleUpdateNeonAuthMagicLinkPluginRequest(args [2]string, args
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -42653,6 +45877,540 @@ func (s *Server) handleUpdateNeonAuthMagicLinkPluginRequest(args [2]string, args
 	}
 }
 
+// handleUpdateNeonAuthOAuthClientRequest handles updateNeonAuthOAuthClient operation.
+//
+// Updates an OAuth client. Only the fields provided in the request body are updated. A provided
+// `resources` list replaces the client's stored list. The client `type` cannot be changed.
+//
+// PATCH /projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}
+func (s *Server) handleUpdateNeonAuthOAuthClientRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("updateNeonAuthOAuthClient"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.HTTPRouteKey.String("/projects/{project_id}/branches/{branch_id}/auth/oauth-provider/clients/{client_id}"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), UpdateNeonAuthOAuthClientOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: UpdateNeonAuthOAuthClientOperation,
+			ID:   "updateNeonAuthOAuthClient",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, UpdateNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, UpdateNeonAuthOAuthClientOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeUpdateNeonAuthOAuthClientParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeUpdateNeonAuthOAuthClientRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *NeonAuthOAuthClient
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    UpdateNeonAuthOAuthClientOperation,
+			OperationSummary: "Update an OAuth client",
+			OperationID:      "updateNeonAuthOAuthClient",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "project_id",
+					In:   "path",
+				}: params.ProjectID,
+				{
+					Name: "branch_id",
+					In:   "path",
+				}: params.BranchID,
+				{
+					Name: "client_id",
+					In:   "path",
+				}: params.ClientID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *NeonAuthOAuthClientUpdateRequest
+			Params   = UpdateNeonAuthOAuthClientParams
+			Response = *NeonAuthOAuthClient
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackUpdateNeonAuthOAuthClientParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.UpdateNeonAuthOAuthClient(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.UpdateNeonAuthOAuthClient(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeUpdateNeonAuthOAuthClientResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleUpdateNeonAuthOAuthProviderPluginRequest handles updateNeonAuthOAuthProviderPlugin operation.
+//
+// Updates the OAuth provider plugin configuration for Neon Auth. Only the fields provided in the
+// request body are updated; omitted fields retain their current values. A provided `resources` list
+// replaces the stored list. A provided `mcp` object replaces the stored MCP configuration and must
+// include `resource`. The plugin can only be enabled on the project's root branch.
+//
+// PATCH /projects/{project_id}/branches/{branch_id}/auth/plugins/oauth-provider
+func (s *Server) handleUpdateNeonAuthOAuthProviderPluginRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/plugins/oauth-provider"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("updateNeonAuthOAuthProviderPlugin"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.HTTPRouteKey.String("/projects/{project_id}/branches/{branch_id}/auth/plugins/oauth-provider"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), UpdateNeonAuthOAuthProviderPluginOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: UpdateNeonAuthOAuthProviderPluginOperation,
+			ID:   "updateNeonAuthOAuthProviderPlugin",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, UpdateNeonAuthOAuthProviderPluginOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityCookieAuth(ctx, UpdateNeonAuthOAuthProviderPluginOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "CookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:CookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 1
+				ctx = sctx
+			}
+		}
+		{
+			sctx, ok, err := s.securityTokenCookieAuth(ctx, UpdateNeonAuthOAuthProviderPluginOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "TokenCookieAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:TokenCookieAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 2
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+				{0b00000010},
+				{0b00000100},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeUpdateNeonAuthOAuthProviderPluginParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeUpdateNeonAuthOAuthProviderPluginRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *NeonAuthOAuthProviderConfig
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    UpdateNeonAuthOAuthProviderPluginOperation,
+			OperationSummary: "Update OAuth provider plugin configuration",
+			OperationID:      "updateNeonAuthOAuthProviderPlugin",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "project_id",
+					In:   "path",
+				}: params.ProjectID,
+				{
+					Name: "branch_id",
+					In:   "path",
+				}: params.BranchID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *NeonAuthOAuthProviderConfigUpdate
+			Params   = UpdateNeonAuthOAuthProviderPluginParams
+			Response = *NeonAuthOAuthProviderConfig
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackUpdateNeonAuthOAuthProviderPluginParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.UpdateNeonAuthOAuthProviderPlugin(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.UpdateNeonAuthOAuthProviderPlugin(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*GeneralErrorStatusCode](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeUpdateNeonAuthOAuthProviderPluginResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleUpdateNeonAuthOauthProviderRequest handles updateNeonAuthOauthProvider operation.
 //
 // Deprecated. Use
@@ -42663,6 +46421,9 @@ func (s *Server) handleUpdateNeonAuthMagicLinkPluginRequest(args [2]string, args
 //
 // PATCH /projects/{project_id}/auth/oauth_providers/{oauth_provider_id}
 func (s *Server) handleUpdateNeonAuthOauthProviderRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/auth/oauth_providers/{oauth_provider_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -42823,8 +46584,9 @@ func (s *Server) handleUpdateNeonAuthOauthProviderRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -42835,8 +46597,9 @@ func (s *Server) handleUpdateNeonAuthOauthProviderRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -42864,7 +46627,8 @@ func (s *Server) handleUpdateNeonAuthOauthProviderRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.OAuthProviderID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -42921,6 +46685,9 @@ func (s *Server) handleUpdateNeonAuthOauthProviderRequest(args [2]string, argsEs
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/auth/plugins/organization
 func (s *Server) handleUpdateNeonAuthOrganizationPluginRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/plugins/organization"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -43081,8 +46848,9 @@ func (s *Server) handleUpdateNeonAuthOrganizationPluginRequest(args [2]string, a
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -43093,8 +46861,9 @@ func (s *Server) handleUpdateNeonAuthOrganizationPluginRequest(args [2]string, a
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -43122,7 +46891,8 @@ func (s *Server) handleUpdateNeonAuthOrganizationPluginRequest(args [2]string, a
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -43182,6 +46952,9 @@ func (s *Server) handleUpdateNeonAuthOrganizationPluginRequest(args [2]string, a
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/auth/plugins/phone-number
 func (s *Server) handleUpdateNeonAuthPhoneNumberPluginRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/plugins/phone-number"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -43342,8 +47115,9 @@ func (s *Server) handleUpdateNeonAuthPhoneNumberPluginRequest(args [2]string, ar
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -43354,8 +47128,9 @@ func (s *Server) handleUpdateNeonAuthPhoneNumberPluginRequest(args [2]string, ar
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -43383,7 +47158,8 @@ func (s *Server) handleUpdateNeonAuthPhoneNumberPluginRequest(args [2]string, ar
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -43440,6 +47216,9 @@ func (s *Server) handleUpdateNeonAuthPhoneNumberPluginRequest(args [2]string, ar
 //
 // PUT /projects/{project_id}/branches/{branch_id}/auth/users/{auth_user_id}/role
 func (s *Server) handleUpdateNeonAuthUserRoleRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/users/{auth_user_id}/role"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -43600,8 +47379,9 @@ func (s *Server) handleUpdateNeonAuthUserRoleRequest(args [3]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -43612,8 +47392,9 @@ func (s *Server) handleUpdateNeonAuthUserRoleRequest(args [3]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -43645,7 +47426,8 @@ func (s *Server) handleUpdateNeonAuthUserRoleRequest(args [3]string, argsEscaped
 					In:   "path",
 				}: params.AuthUserID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -43702,6 +47484,9 @@ func (s *Server) handleUpdateNeonAuthUserRoleRequest(args [3]string, argsEscaped
 //
 // PUT /projects/{project_id}/branches/{branch_id}/auth/webhooks
 func (s *Server) handleUpdateNeonAuthWebhookConfigRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/auth/webhooks"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -43862,8 +47647,9 @@ func (s *Server) handleUpdateNeonAuthWebhookConfigRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -43874,8 +47660,9 @@ func (s *Server) handleUpdateNeonAuthWebhookConfigRequest(args [2]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -43903,7 +47690,8 @@ func (s *Server) handleUpdateNeonAuthWebhookConfigRequest(args [2]string, argsEs
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -43960,6 +47748,9 @@ func (s *Server) handleUpdateNeonAuthWebhookConfigRequest(args [2]string, argsEs
 //
 // PATCH /organizations/{org_id}/members/{member_id}
 func (s *Server) handleUpdateOrganizationMemberRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/organizations/{org_id}/members/{member_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -44120,8 +47911,9 @@ func (s *Server) handleUpdateOrganizationMemberRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -44132,8 +47924,9 @@ func (s *Server) handleUpdateOrganizationMemberRequest(args [2]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -44161,7 +47954,8 @@ func (s *Server) handleUpdateOrganizationMemberRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.MemberID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -44218,6 +48012,9 @@ func (s *Server) handleUpdateOrganizationMemberRequest(args [2]string, argsEscap
 //
 // PATCH /projects/{project_id}
 func (s *Server) handleUpdateProjectRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -44378,8 +48175,9 @@ func (s *Server) handleUpdateProjectRequest(args [1]string, argsEscaped bool, w 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -44390,8 +48188,9 @@ func (s *Server) handleUpdateProjectRequest(args [1]string, argsEscaped bool, w 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -44415,7 +48214,8 @@ func (s *Server) handleUpdateProjectRequest(args [1]string, argsEscaped bool, w 
 					In:   "path",
 				}: params.ProjectID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -44473,6 +48273,9 @@ func (s *Server) handleUpdateProjectRequest(args [1]string, argsEscaped bool, w 
 //
 // [Manage branches]: https://neon.com/docs/manage/branches/
 func (s *Server) handleUpdateProjectBranchRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -44633,8 +48436,9 @@ func (s *Server) handleUpdateProjectBranchRequest(args [2]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -44645,8 +48449,9 @@ func (s *Server) handleUpdateProjectBranchRequest(args [2]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -44674,7 +48479,8 @@ func (s *Server) handleUpdateProjectBranchRequest(args [2]string, argsEscaped bo
 					In:   "path",
 				}: params.BranchID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -44732,6 +48538,9 @@ func (s *Server) handleUpdateProjectBranchRequest(args [2]string, argsEscaped bo
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/data-api/{database_name}
 func (s *Server) handleUpdateProjectBranchDataAPIRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/data-api/{database_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -44892,8 +48701,9 @@ func (s *Server) handleUpdateProjectBranchDataAPIRequest(args [3]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -44904,8 +48714,9 @@ func (s *Server) handleUpdateProjectBranchDataAPIRequest(args [3]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -44937,7 +48748,8 @@ func (s *Server) handleUpdateProjectBranchDataAPIRequest(args [3]string, argsEsc
 					In:   "path",
 				}: params.DatabaseName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -44995,6 +48807,9 @@ func (s *Server) handleUpdateProjectBranchDataAPIRequest(args [3]string, argsEsc
 //
 // [Manage databases]: https://neon.com/docs/manage/databases/
 func (s *Server) handleUpdateProjectBranchDatabaseRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/databases/{database_name}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -45155,8 +48970,9 @@ func (s *Server) handleUpdateProjectBranchDatabaseRequest(args [3]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -45167,8 +48983,9 @@ func (s *Server) handleUpdateProjectBranchDatabaseRequest(args [3]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -45200,7 +49017,8 @@ func (s *Server) handleUpdateProjectBranchDatabaseRequest(args [3]string, argsEs
 					In:   "path",
 				}: params.DatabaseName,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -45263,6 +49081,9 @@ func (s *Server) handleUpdateProjectBranchDatabaseRequest(args [3]string, argsEs
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/functions/{slug}
 func (s *Server) handleUpdateProjectBranchFunctionRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/functions/{slug}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -45423,8 +49244,9 @@ func (s *Server) handleUpdateProjectBranchFunctionRequest(args [3]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -45435,8 +49257,9 @@ func (s *Server) handleUpdateProjectBranchFunctionRequest(args [3]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -45468,7 +49291,8 @@ func (s *Server) handleUpdateProjectBranchFunctionRequest(args [3]string, argsEs
 					In:   "path",
 				}: params.Slug,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -45535,6 +49359,9 @@ func (s *Server) handleUpdateProjectBranchFunctionRequest(args [3]string, argsEs
 //
 // PATCH /projects/{project_id}/branches/{branch_id}/triggers/{trigger_id}
 func (s *Server) handleUpdateProjectBranchTriggerRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/branches/{branch_id}/triggers/{trigger_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -45695,8 +49522,9 @@ func (s *Server) handleUpdateProjectBranchTriggerRequest(args [3]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -45707,8 +49535,9 @@ func (s *Server) handleUpdateProjectBranchTriggerRequest(args [3]string, argsEsc
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -45740,7 +49569,8 @@ func (s *Server) handleUpdateProjectBranchTriggerRequest(args [3]string, argsEsc
 					In:   "path",
 				}: params.TriggerID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -45806,6 +49636,9 @@ func (s *Server) handleUpdateProjectBranchTriggerRequest(args [3]string, argsEsc
 //
 // [Manage computes]: https://neon.com/docs/manage/endpoints/
 func (s *Server) handleUpdateProjectEndpointRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/endpoints/{endpoint_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -45966,8 +49799,9 @@ func (s *Server) handleUpdateProjectEndpointRequest(args [2]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -45978,8 +49812,9 @@ func (s *Server) handleUpdateProjectEndpointRequest(args [2]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -46007,7 +49842,8 @@ func (s *Server) handleUpdateProjectEndpointRequest(args [2]string, argsEscaped 
 					In:   "path",
 				}: params.EndpointID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -46063,6 +49899,9 @@ func (s *Server) handleUpdateProjectEndpointRequest(args [2]string, argsEscaped 
 //
 // PATCH /projects/{project_id}/snapshots/{snapshot_id}
 func (s *Server) handleUpdateSnapshotRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/projects/{project_id}/snapshots/{snapshot_id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -46223,8 +50062,9 @@ func (s *Server) handleUpdateSnapshotRequest(args [2]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -46235,8 +50075,9 @@ func (s *Server) handleUpdateSnapshotRequest(args [2]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -46264,7 +50105,8 @@ func (s *Server) handleUpdateSnapshotRequest(args [2]string, argsEscaped bool, w
 					In:   "path",
 				}: params.SnapshotID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
