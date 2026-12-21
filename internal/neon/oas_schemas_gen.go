@@ -1394,8 +1394,9 @@ type BillingAccount struct {
 	TaxIDType OptString `json:"tax_id_type"`
 	// Details of the subscription plan associated with the billing account.
 	PlanDetails OptPlanDetails `json:"plan_details"`
-	// Monthly spending cap in cents for V3 paid plans. When set, notifications are sent at 80% and 100% of
-	// this limit. `null` means no limit is configured.
+	// Monthly spending limit in cents for non-free plans. When set, notifications are sent at 80% and 100%
+	// of this limit. `null` means no limit is configured. Service suspension follows the saved spending
+	// limit setting.
 	SpendingLimitCents OptNilInt64 `json:"spending_limit_cents"`
 }
 
@@ -1924,14 +1925,18 @@ type Branch struct {
 	// Deprecated: schema marks this property as deprecated.
 	CPUUsedSec int64 `json:"cpu_used_sec"`
 	// Total Postgres compute time consumed by this branch during the current billing period, in CU-seconds
-	// (weighted by compute size). Divide by 3600 for CU-hours.
+	// (weighted by compute size). Divide by 3600 for CU-hours. Not intended for billing or metering. For
+	// billing, use `/consumption_history/v2/branches`.
 	ComputeTimeSeconds int64 `json:"compute_time_seconds"`
 	// Total time this branch's compute has been active during the current billing period, in seconds (not
-	// weighted by compute size). Distinct from `compute_time_seconds`, which is CU-weighted.
+	// weighted by compute size). Distinct from `compute_time_seconds`, which is CU-weighted. Not intended
+	// for billing or metering. For billing, use `/consumption_history/v2/branches`.
 	ActiveTimeSeconds int64 `json:"active_time_seconds"`
-	// Data written by this branch during the current billing period, in bytes.
+	// Data written by this branch during the current billing period, in bytes. Not intended for billing or
+	// metering. For billing, use `/consumption_history/v2/branches`.
 	WrittenDataBytes int64 `json:"written_data_bytes"`
-	// Total data transferred out of the branch, in bytes. Used as a consumption metric.
+	// Total data transferred out of the branch, in bytes. Used as a consumption metric. Not intended for
+	// billing or metering. For billing, use `/consumption_history/v2/branches`.
 	DataTransferBytes int64 `json:"data_transfer_bytes"`
 	// A timestamp indicating when the branch was created.
 	CreatedAt time.Time `json:"created_at"`
@@ -3533,7 +3538,8 @@ type BucketCreateRequest struct {
 	// The bucket name.
 	Name string `json:"name"`
 	// Access level for the bucket. Defaults to `private`. Set to `public_read` to allow anonymous
-	// `GetObject`/`HeadObject` on objects in this bucket.
+	// `GetObject`/`HeadObject` on objects in this bucket. For organizations on the per-project role model,
+	// creating a `public_read` bucket requires the project Admin role or an organization API key.
 	AccessLevel OptBucketCreateRequestAccessLevel `json:"access_level"`
 }
 
@@ -3558,7 +3564,8 @@ func (s *BucketCreateRequest) SetAccessLevel(val OptBucketCreateRequestAccessLev
 }
 
 // Access level for the bucket. Defaults to `private`. Set to `public_read` to allow anonymous
-// `GetObject`/`HeadObject` on objects in this bucket.
+// `GetObject`/`HeadObject` on objects in this bucket. For organizations on the per-project role model,
+// creating a `public_read` bucket requires the project Admin role or an organization API key.
 type BucketCreateRequestAccessLevel string
 
 const (
@@ -3885,6 +3892,42 @@ func (s *ConnectionURIResponse) SetURI(val string) {
 	s.URI = val
 }
 
+type ConsumptionHistoryDegradedSources []ConsumptionHistoryDegradedSourcesItem
+
+type ConsumptionHistoryDegradedSourcesItem string
+
+const (
+	ConsumptionHistoryDegradedSourcesItemAiGateway ConsumptionHistoryDegradedSourcesItem = "ai_gateway"
+)
+
+// AllValues returns all ConsumptionHistoryDegradedSourcesItem values.
+func (ConsumptionHistoryDegradedSourcesItem) AllValues() []ConsumptionHistoryDegradedSourcesItem {
+	return []ConsumptionHistoryDegradedSourcesItem{
+		ConsumptionHistoryDegradedSourcesItemAiGateway,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConsumptionHistoryDegradedSourcesItem) MarshalText() ([]byte, error) {
+	switch s {
+	case ConsumptionHistoryDegradedSourcesItemAiGateway:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConsumptionHistoryDegradedSourcesItem) UnmarshalText(data []byte) error {
+	switch ConsumptionHistoryDegradedSourcesItem(data) {
+	case ConsumptionHistoryDegradedSourcesItemAiGateway:
+		*s = ConsumptionHistoryDegradedSourcesItemAiGateway
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/ConsumptionHistoryGranularity
 type ConsumptionHistoryGranularity string
 
@@ -3928,6 +3971,43 @@ func (s *ConsumptionHistoryGranularity) UnmarshalText(data []byte) error {
 		return nil
 	case ConsumptionHistoryGranularityMonthly:
 		*s = ConsumptionHistoryGranularityMonthly
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Dimension to split AI Gateway metrics by. `model` returns one value per model. Only available to
+// organizations that have it enabled.
+// Ref: #/components/schemas/ConsumptionHistoryGroupBy
+type ConsumptionHistoryGroupBy string
+
+const (
+	ConsumptionHistoryGroupByModel ConsumptionHistoryGroupBy = "model"
+)
+
+// AllValues returns all ConsumptionHistoryGroupBy values.
+func (ConsumptionHistoryGroupBy) AllValues() []ConsumptionHistoryGroupBy {
+	return []ConsumptionHistoryGroupBy{
+		ConsumptionHistoryGroupByModel,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConsumptionHistoryGroupBy) MarshalText() ([]byte, error) {
+	switch s {
+	case ConsumptionHistoryGroupByModel:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConsumptionHistoryGroupBy) UnmarshalText(data []byte) error {
+	switch ConsumptionHistoryGroupBy(data) {
+	case ConsumptionHistoryGroupByModel:
+		*s = ConsumptionHistoryGroupByModel
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -4328,6 +4408,10 @@ type ConsumptionMetricValue struct {
 	MetricName string `json:"metric_name"`
 	// Measured quantity for the metric named by `metric_name`.
 	Value int `json:"value"`
+	// AI Gateway model the value belongs to, as the model's short id listed by `/v1/models` (for example
+	// `claude-opus-4-8`). Present only when the request sets `group_by=model`. Usage that has no model
+	// name is reported as `unknown`.
+	Model OptString `json:"model"`
 }
 
 // GetMetricName returns the value of MetricName.
@@ -4340,6 +4424,11 @@ func (s *ConsumptionMetricValue) GetValue() int {
 	return s.Value
 }
 
+// GetModel returns the value of Model.
+func (s *ConsumptionMetricValue) GetModel() OptString {
+	return s.Model
+}
+
 // SetMetricName sets the value of MetricName.
 func (s *ConsumptionMetricValue) SetMetricName(val string) {
 	s.MetricName = val
@@ -4348,6 +4437,11 @@ func (s *ConsumptionMetricValue) SetMetricName(val string) {
 // SetValue sets the value of Value.
 func (s *ConsumptionMetricValue) SetValue(val int) {
 	s.Value = val
+}
+
+// SetModel sets the value of Model.
+func (s *ConsumptionMetricValue) SetModel(val OptString) {
+	s.Model = val
 }
 
 type CookieAuth struct {
@@ -4413,6 +4507,10 @@ type CreateCredentialRequest struct {
 	// `system` credentials are platform-internal (e.g. function-serve auto-mint, presign signer) and are
 	// never issued through the customer-facing API.
 	PrincipalType CreateCredentialRequestPrincipalType `json:"principal_type"`
+	// When the credential stops working. Omit it for a credential that doesn't expire. Must be at least 1
+	// minute and at most 365 days from now. Rotating the credential keeps the same expiry, and an expired
+	// credential can't be rotated.
+	ExpiresAt OptDateTime `json:"expires_at"`
 }
 
 // GetName returns the value of Name.
@@ -4430,6 +4528,11 @@ func (s *CreateCredentialRequest) GetPrincipalType() CreateCredentialRequestPrin
 	return s.PrincipalType
 }
 
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *CreateCredentialRequest) GetExpiresAt() OptDateTime {
+	return s.ExpiresAt
+}
+
 // SetName sets the value of Name.
 func (s *CreateCredentialRequest) SetName(val OptString) {
 	s.Name = val
@@ -4443,6 +4546,11 @@ func (s *CreateCredentialRequest) SetScopes(val []CredentialScope) {
 // SetPrincipalType sets the value of PrincipalType.
 func (s *CreateCredentialRequest) SetPrincipalType(val CreateCredentialRequestPrincipalType) {
 	s.PrincipalType = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *CreateCredentialRequest) SetExpiresAt(val OptDateTime) {
+	s.ExpiresAt = val
 }
 
 // Principal type for the credential. Only `user` is customer-managed and accepted here. `function` and
@@ -4590,6 +4698,14 @@ func (s *CreateCredentialResponse) SetCreatedAt(val time.Time) {
 func (s *CreateCredentialResponse) SetExpiresAt(val OptDateTime) {
 	s.ExpiresAt = val
 }
+
+type CreateProjectBranchBucketForbidden GeneralError
+
+func (*CreateProjectBranchBucketForbidden) createProjectBranchBucketRes() {}
+
+type CreateProjectBranchBucketGone GeneralError
+
+func (*CreateProjectBranchBucketGone) createProjectBranchBucketRes() {}
 
 // Merged schema.
 type CreateProjectBranchReq struct {
@@ -5823,6 +5939,24 @@ type DataAPIReponse struct {
 	// they are served from that read, so a change made directly in the database since then shows up in the
 	// first response served while the compute is active.
 	ObservedAt OptDateTime `json:"observed_at"`
+	// How this Data API verifies JWTs, as recorded by the last create that named a provider. `neon_auth`
+	// verifies Neon Auth tokens; `external` verifies tokens from a third-party identity provider via
+	// `jwks_url`. Absent when no provider is recorded: the Data API was created before providers were
+	// recorded, or it was created without naming one. Treat an absent value as unknown and fall back to
+	// the branch's Neon Auth state (`GET /projects/{project_id}/branches/{branch_id}/auth`). The value can
+	// differ from the current setup (for example, a JWKS added later), and it is also absent in responses
+	// served from the state cache while the compute is suspended. A child branch inherits its parent's
+	// Data API and reports the parent's provider.
+	AuthProvider OptDataAPIReponseAuthProvider `json:"auth_provider"`
+	// URL of the JWKS endpoint the Data API verifies JWTs against. Only set when `auth_provider` is
+	// `external`.
+	JwksURL OptURI `json:"jwks_url"`
+	// Display name of the external authentication provider, as given at creation (for example "Clerk").
+	// Only set when `auth_provider` is `external` and a name was given.
+	ProviderName OptString `json:"provider_name"`
+	// Expected `aud` claim in incoming JWTs, as given at creation. Only set when `auth_provider` is
+	// `external` and an audience was given.
+	JwtAudience OptString `json:"jwt_audience"`
 }
 
 // GetURL returns the value of URL.
@@ -5850,6 +5984,26 @@ func (s *DataAPIReponse) GetObservedAt() OptDateTime {
 	return s.ObservedAt
 }
 
+// GetAuthProvider returns the value of AuthProvider.
+func (s *DataAPIReponse) GetAuthProvider() OptDataAPIReponseAuthProvider {
+	return s.AuthProvider
+}
+
+// GetJwksURL returns the value of JwksURL.
+func (s *DataAPIReponse) GetJwksURL() OptURI {
+	return s.JwksURL
+}
+
+// GetProviderName returns the value of ProviderName.
+func (s *DataAPIReponse) GetProviderName() OptString {
+	return s.ProviderName
+}
+
+// GetJwtAudience returns the value of JwtAudience.
+func (s *DataAPIReponse) GetJwtAudience() OptString {
+	return s.JwtAudience
+}
+
 // SetURL sets the value of URL.
 func (s *DataAPIReponse) SetURL(val url.URL) {
 	s.URL = val
@@ -5875,6 +6029,75 @@ func (s *DataAPIReponse) SetObservedAt(val OptDateTime) {
 	s.ObservedAt = val
 }
 
+// SetAuthProvider sets the value of AuthProvider.
+func (s *DataAPIReponse) SetAuthProvider(val OptDataAPIReponseAuthProvider) {
+	s.AuthProvider = val
+}
+
+// SetJwksURL sets the value of JwksURL.
+func (s *DataAPIReponse) SetJwksURL(val OptURI) {
+	s.JwksURL = val
+}
+
+// SetProviderName sets the value of ProviderName.
+func (s *DataAPIReponse) SetProviderName(val OptString) {
+	s.ProviderName = val
+}
+
+// SetJwtAudience sets the value of JwtAudience.
+func (s *DataAPIReponse) SetJwtAudience(val OptString) {
+	s.JwtAudience = val
+}
+
+// How this Data API verifies JWTs, as recorded by the last create that named a provider. `neon_auth`
+// verifies Neon Auth tokens; `external` verifies tokens from a third-party identity provider via
+// `jwks_url`. Absent when no provider is recorded: the Data API was created before providers were
+// recorded, or it was created without naming one. Treat an absent value as unknown and fall back to
+// the branch's Neon Auth state (`GET /projects/{project_id}/branches/{branch_id}/auth`). The value can
+// differ from the current setup (for example, a JWKS added later), and it is also absent in responses
+// served from the state cache while the compute is suspended. A child branch inherits its parent's
+// Data API and reports the parent's provider.
+type DataAPIReponseAuthProvider string
+
+const (
+	DataAPIReponseAuthProviderNeonAuth DataAPIReponseAuthProvider = "neon_auth"
+	DataAPIReponseAuthProviderExternal DataAPIReponseAuthProvider = "external"
+)
+
+// AllValues returns all DataAPIReponseAuthProvider values.
+func (DataAPIReponseAuthProvider) AllValues() []DataAPIReponseAuthProvider {
+	return []DataAPIReponseAuthProvider{
+		DataAPIReponseAuthProviderNeonAuth,
+		DataAPIReponseAuthProviderExternal,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DataAPIReponseAuthProvider) MarshalText() ([]byte, error) {
+	switch s {
+	case DataAPIReponseAuthProviderNeonAuth:
+		return []byte(s), nil
+	case DataAPIReponseAuthProviderExternal:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DataAPIReponseAuthProvider) UnmarshalText(data []byte) error {
+	switch DataAPIReponseAuthProvider(data) {
+	case DataAPIReponseAuthProviderNeonAuth:
+		*s = DataAPIReponseAuthProviderNeonAuth
+		return nil
+	case DataAPIReponseAuthProviderExternal:
+		*s = DataAPIReponseAuthProviderExternal
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Configuration settings for the Neon Data API.
 // Ref: #/components/schemas/DataAPISettings
 type DataAPISettings struct {
@@ -5888,7 +6111,8 @@ type DataAPISettings struct {
 	DbMaxRows OptInt `json:"db_max_rows"`
 	// List of schemas to expose via the API. Default: ["public"].
 	DbSchemas []string `json:"db_schemas"`
-	// JWT claim key to use for role extraction.
+	// JSON path to the JWT claim that holds the database role: `$` followed by `.name`, `["key"]` or `[n]`
+	// segments, such as `$.role` or `$.user.role`.
 	JwtRoleClaimKey OptString `json:"jwt_role_claim_key"`
 	// Maximum lifetime of the Data API's JWT cache, in seconds.
 	JwtCacheMaxLifetime OptInt `json:"jwt_cache_max_lifetime"`
@@ -6343,6 +6567,9 @@ func (s *DeleteNeonAuthIntegrationReq) GetDeleteData() OptBool {
 func (s *DeleteNeonAuthIntegrationReq) SetDeleteData(val OptBool) {
 	s.DeleteData = val
 }
+
+// DeleteNeonAuthOAuthClientNoContent is response for DeleteNeonAuthOAuthClient operation.
+type DeleteNeonAuthOAuthClientNoContent struct{}
 
 // DeleteNeonAuthOauthProviderOK is response for DeleteNeonAuthOauthProvider operation.
 type DeleteNeonAuthOauthProviderOK struct{}
@@ -7222,8 +7449,9 @@ type EndpointUpdateRequestEndpoint struct {
 	//
 	// [Compute size and Autoscaling configuration]: https://neon.com/docs/manage/endpoints#compute-size-and-autoscaling-configuration
 	AutoscalingLimitMaxCu OptComputeUnit `json:"autoscaling_limit_max_cu"`
-	// Compute provisioner. `k8s-neonvm` (default) supports Autoscaling; `k8s-pod` is fixed-size compute.
-	// Also `docker` and `serverless-platform`.
+	// Legacy field; do not send it. An update never changes the provisioner: `k8s-neonvm` is accepted and
+	// ignored for backward compatibility, and any other value is rejected. On Lakebase, any value is
+	// rejected.
 	Provisioner OptProvisioner          `json:"provisioner"`
 	Settings    OptEndpointSettingsData `json:"settings"`
 	// Deprecated. To enable connection pooling, append `-pooler` to the endpoint ID in the connection
@@ -7396,8 +7624,8 @@ func (s *FinalizeRestoreBranchReq) SetName(val OptString) {
 
 // Ref: #/components/schemas/FunctionDeployRequest
 type FunctionDeployRequestMultipart struct {
-	// Optional ZIP archive of the function source code. Omit to reuse the latest version's bundle (a
-	// config-only change). Required for the first deployment of a function.
+	// Optional ZIP archive of the function source code. Omit to reuse the latest successful deployment's
+	// bundle (a config-only change). Required for the first deployment of a function.
 	//
 	// Place `index.mjs` or `index.js` at the archive root, without a containing directory. If both exist,
 	// `index.mjs` is loaded. Export a request handler function or an object with a `fetch` method. Use
@@ -7407,24 +7635,54 @@ type FunctionDeployRequestMultipart struct {
 	// dependencies into the entry module, or include the required modules and assets in the archive with
 	// their relative paths preserved (including `node_modules` for external packages). Node.js built-in
 	// modules do not need to be bundled. The API does not transpile, bundle, or install dependencies. The
-	// ZIP is limited to 32 MiB compressed and 128 MiB extracted, with at most 32,768 entries and 64 MiB
-	// per file. Bundle large dependency trees to keep the archive small. ZIPs larger than 32 MiB are
-	// rejected with HTTP 413 before creating a deployment. The extracted-size, entry-count, and per-file
-	// limits are enforced during the asynchronous build; an accepted upload that exceeds them fails the
-	// build.
+	// ZIP is limited to 256 MiB compressed and 1 GiB extracted, with at most 262,144 entries and 262,144
+	// directories (counting those its file paths imply). A single file may be as large as the whole 1 GiB.
+	// Archives with more than 65,535 entries need ZIP64, which standard zip tools write automatically.
+	// Bundle large dependency trees to keep the archive small. ZIPs larger than 256 MiB are rejected with
+	// HTTP 413 before creating a deployment. The extracted-size, entry and directory limits are enforced
+	// during the asynchronous build; an accepted upload that exceeds them fails the build.
+	//
+	// The build also repackages the files into a compressed image that must fit in the build's 256 MiB of
+	// scratch space, so a little under 256 MiB in practice. The image is usually no larger than the ZIP,
+	// but large, highly compressible files (such as big source maps or generated JavaScript) can make it a
+	// few percent larger, so a ZIP close to 256 MiB made mostly of such files can fail the build with an
+	// `image_too_large` error. Remove files the function does not need, or split the code across several
+	// functions.
 	//
 	// For example, a self-contained ESM bundle needs only `index.mjs` at the ZIP root. The Neon CLI
 	// bundles source into this layout by default; `neon function deploy --no-bundle` packages a prebuilt
 	// directory or an entry file named `index.mjs` or `index.js`.
-	Zip     OptMultipartFile                         `json:"zip"`
+	Zip OptMultipartFile `json:"zip"`
+	// The function's runtime. Without it, a new function runs on `nodejs24` and an existing one keeps its
+	// runtime; a function's runtime never changes, so naming a different one is refused. `python314` runs
+	// a Python ASGI app from a bundle the Neon CLI builds. It is available only to accounts it is enabled
+	// for; others get HTTP 403 with code `function_runtime_unavailable`.
 	Runtime OptFunctionDeployRequestMultipartRuntime `json:"runtime"`
-	// Optional JSON object (a string-to-string map) of environment variables for the deployment, e.g.
-	// {"KEY":"VALUE"}. Carried as a JSON-encoded string because multipart form data does not support typed
-	// object parts.
+	// Optional JSON object (a string-to-string map) patching the deployment's SECRET variables, e.g.
+	// {"KEY":"VALUE"}: a non-empty value upserts, an empty string deletes, and names absent from the patch
+	// are inherited from the latest successful deployment. Carried as a JSON-encoded string because
+	// multipart form data does not support typed object parts.
 	//
-	// Values are write-only: they are encrypted at rest, and responses carry only the variable names (the
-	// `environment` array), never the values.
+	// Secret values are write-only: they are encrypted at rest, and responses carry only their names (the
+	// `secrets` array and the `environment` union), never the values. Setting a value here for a name that
+	// is currently config moves it to the secret set. A name given in both `environment` and `config` is
+	// rejected (400).
 	Environment OptString `json:"environment"`
+	// Optional JSON object (a string-to-string map) patching the deployment's CONFIG variables, with the
+	// same patch semantics as `environment`. Config values are encrypted at rest but ARE returned by the
+	// API (the `config` map), so use it only for values that may be read back. Setting a value for a name
+	// that is currently a secret is rejected (409, `secret_reclassified`): a secret never becomes
+	// readable. Delete the secret first, then set the config variable in a later deployment. While config
+	// variables are not yet available for the project, a deployment that supplies `config` is rejected
+	// (400, `function_config_variables_unavailable`).
+	Config OptString `json:"config"`
+	// Maximum number of WebSocket connections one instance of the function holds at the same time. A
+	// WebSocket stays on the instance that accepted it until it closes, so this bounds how many sessions
+	// share one instance's CPU, memory and failures. HTTP requests do not count toward it; Neon sets HTTP
+	// concurrency per instance. If you omit it, Neon keeps the value you last set on a successful
+	// deployment, or applies its default. Supplying it is rejected with 400 where it is not available for
+	// your project, and so are values above the limit currently allowed for your project.
+	Concurrency OptInt32 `json:"concurrency"`
 }
 
 // GetZip returns the value of Zip.
@@ -7442,6 +7700,16 @@ func (s *FunctionDeployRequestMultipart) GetEnvironment() OptString {
 	return s.Environment
 }
 
+// GetConfig returns the value of Config.
+func (s *FunctionDeployRequestMultipart) GetConfig() OptString {
+	return s.Config
+}
+
+// GetConcurrency returns the value of Concurrency.
+func (s *FunctionDeployRequestMultipart) GetConcurrency() OptInt32 {
+	return s.Concurrency
+}
+
 // SetZip sets the value of Zip.
 func (s *FunctionDeployRequestMultipart) SetZip(val OptMultipartFile) {
 	s.Zip = val
@@ -7457,16 +7725,32 @@ func (s *FunctionDeployRequestMultipart) SetEnvironment(val OptString) {
 	s.Environment = val
 }
 
+// SetConfig sets the value of Config.
+func (s *FunctionDeployRequestMultipart) SetConfig(val OptString) {
+	s.Config = val
+}
+
+// SetConcurrency sets the value of Concurrency.
+func (s *FunctionDeployRequestMultipart) SetConcurrency(val OptInt32) {
+	s.Concurrency = val
+}
+
+// The function's runtime. Without it, a new function runs on `nodejs24` and an existing one keeps its
+// runtime; a function's runtime never changes, so naming a different one is refused. `python314` runs
+// a Python ASGI app from a bundle the Neon CLI builds. It is available only to accounts it is enabled
+// for; others get HTTP 403 with code `function_runtime_unavailable`.
 type FunctionDeployRequestMultipartRuntime string
 
 const (
-	FunctionDeployRequestMultipartRuntimeNodejs24 FunctionDeployRequestMultipartRuntime = "nodejs24"
+	FunctionDeployRequestMultipartRuntimeNodejs24  FunctionDeployRequestMultipartRuntime = "nodejs24"
+	FunctionDeployRequestMultipartRuntimePython314 FunctionDeployRequestMultipartRuntime = "python314"
 )
 
 // AllValues returns all FunctionDeployRequestMultipartRuntime values.
 func (FunctionDeployRequestMultipartRuntime) AllValues() []FunctionDeployRequestMultipartRuntime {
 	return []FunctionDeployRequestMultipartRuntime{
 		FunctionDeployRequestMultipartRuntimeNodejs24,
+		FunctionDeployRequestMultipartRuntimePython314,
 	}
 }
 
@@ -7474,6 +7758,8 @@ func (FunctionDeployRequestMultipartRuntime) AllValues() []FunctionDeployRequest
 func (s FunctionDeployRequestMultipartRuntime) MarshalText() ([]byte, error) {
 	switch s {
 	case FunctionDeployRequestMultipartRuntimeNodejs24:
+		return []byte(s), nil
+	case FunctionDeployRequestMultipartRuntimePython314:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7485,6 +7771,9 @@ func (s *FunctionDeployRequestMultipartRuntime) UnmarshalText(data []byte) error
 	switch FunctionDeployRequestMultipartRuntime(data) {
 	case FunctionDeployRequestMultipartRuntimeNodejs24:
 		*s = FunctionDeployRequestMultipartRuntimeNodejs24
+		return nil
+	case FunctionDeployRequestMultipartRuntimePython314:
+		*s = FunctionDeployRequestMultipartRuntimePython314
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7584,12 +7873,9 @@ func (s *GeneralError) SetMessage(val string) {
 	s.Message = val
 }
 
-func (*GeneralError) createProjectBranchBucketRes()                {}
 func (*GeneralError) deleteProjectBranchBucketObjectRes()          {}
 func (*GeneralError) deleteProjectBranchBucketObjectsByPrefixRes() {}
 func (*GeneralError) deleteProjectBranchBucketRes()                {}
-func (*GeneralError) getProjectBranchBucketObjectRes()             {}
-func (*GeneralError) presignProjectBranchBucketObjectRes()         {}
 func (*GeneralError) revokeCredentialRes()                         {}
 
 // GeneralErrorStatusCode wraps GeneralError with StatusCode.
@@ -7633,13 +7919,19 @@ func (*GetConsumptionHistoryPerBranchV2NotFound) getConsumptionHistoryPerBranchV
 // Merged schema.
 type GetConsumptionHistoryPerBranchV2OK struct {
 	// Per-branch consumption history records returned for the requested time range.
-	Branches   []ConsumptionHistoryPerBranchV2 `json:"branches"`
-	Pagination OptPagination                   `json:"pagination"`
+	Branches        []ConsumptionHistoryPerBranchV2   `json:"branches"`
+	DegradedSources ConsumptionHistoryDegradedSources `json:"degraded_sources"`
+	Pagination      OptPagination                     `json:"pagination"`
 }
 
 // GetBranches returns the value of Branches.
 func (s *GetConsumptionHistoryPerBranchV2OK) GetBranches() []ConsumptionHistoryPerBranchV2 {
 	return s.Branches
+}
+
+// GetDegradedSources returns the value of DegradedSources.
+func (s *GetConsumptionHistoryPerBranchV2OK) GetDegradedSources() ConsumptionHistoryDegradedSources {
+	return s.DegradedSources
 }
 
 // GetPagination returns the value of Pagination.
@@ -7650,6 +7942,11 @@ func (s *GetConsumptionHistoryPerBranchV2OK) GetPagination() OptPagination {
 // SetBranches sets the value of Branches.
 func (s *GetConsumptionHistoryPerBranchV2OK) SetBranches(val []ConsumptionHistoryPerBranchV2) {
 	s.Branches = val
+}
+
+// SetDegradedSources sets the value of DegradedSources.
+func (s *GetConsumptionHistoryPerBranchV2OK) SetDegradedSources(val ConsumptionHistoryDegradedSources) {
+	s.DegradedSources = val
 }
 
 // SetPagination sets the value of Pagination.
@@ -7723,13 +8020,19 @@ func (*GetConsumptionHistoryPerProjectV2NotFound) getConsumptionHistoryPerProjec
 // Merged schema.
 type GetConsumptionHistoryPerProjectV2OK struct {
 	// Per-project consumption history entries for the requested time range.
-	Projects   []ConsumptionHistoryPerProjectV2 `json:"projects"`
-	Pagination OptPagination                    `json:"pagination"`
+	Projects        []ConsumptionHistoryPerProjectV2  `json:"projects"`
+	DegradedSources ConsumptionHistoryDegradedSources `json:"degraded_sources"`
+	Pagination      OptPagination                     `json:"pagination"`
 }
 
 // GetProjects returns the value of Projects.
 func (s *GetConsumptionHistoryPerProjectV2OK) GetProjects() []ConsumptionHistoryPerProjectV2 {
 	return s.Projects
+}
+
+// GetDegradedSources returns the value of DegradedSources.
+func (s *GetConsumptionHistoryPerProjectV2OK) GetDegradedSources() ConsumptionHistoryDegradedSources {
+	return s.DegradedSources
 }
 
 // GetPagination returns the value of Pagination.
@@ -7740,6 +8043,11 @@ func (s *GetConsumptionHistoryPerProjectV2OK) GetPagination() OptPagination {
 // SetProjects sets the value of Projects.
 func (s *GetConsumptionHistoryPerProjectV2OK) SetProjects(val []ConsumptionHistoryPerProjectV2) {
 	s.Projects = val
+}
+
+// SetDegradedSources sets the value of DegradedSources.
+func (s *GetConsumptionHistoryPerProjectV2OK) SetDegradedSources(val ConsumptionHistoryDegradedSources) {
+	s.DegradedSources = val
 }
 
 // SetPagination sets the value of Pagination.
@@ -7890,6 +8198,14 @@ func (s *GetProjectAdvisorSecurityIssuesOK) GetIssues() []AdvisorIssue {
 func (s *GetProjectAdvisorSecurityIssuesOK) SetIssues(val []AdvisorIssue) {
 	s.Issues = val
 }
+
+type GetProjectBranchBucketObjectForbidden GeneralError
+
+func (*GetProjectBranchBucketObjectForbidden) getProjectBranchBucketObjectRes() {}
+
+type GetProjectBranchBucketObjectNotFound GeneralError
+
+func (*GetProjectBranchBucketObjectNotFound) getProjectBranchBucketObjectRes() {}
 
 type GetProjectBranchBucketObjectOK struct {
 	Data io.Reader
@@ -8100,6 +8416,7 @@ const (
 	IdentityProviderIdHasura      IdentityProviderId = "hasura"
 	IdentityProviderIdMicrosoft   IdentityProviderId = "microsoft"
 	IdentityProviderIdMicrosoftv2 IdentityProviderId = "microsoftv2"
+	IdentityProviderIdChatgpt     IdentityProviderId = "chatgpt"
 	IdentityProviderIdVercelmp    IdentityProviderId = "vercelmp"
 	IdentityProviderIdKeycloak    IdentityProviderId = "keycloak"
 )
@@ -8112,6 +8429,7 @@ func (IdentityProviderId) AllValues() []IdentityProviderId {
 		IdentityProviderIdHasura,
 		IdentityProviderIdMicrosoft,
 		IdentityProviderIdMicrosoftv2,
+		IdentityProviderIdChatgpt,
 		IdentityProviderIdVercelmp,
 		IdentityProviderIdKeycloak,
 	}
@@ -8129,6 +8447,8 @@ func (s IdentityProviderId) MarshalText() ([]byte, error) {
 	case IdentityProviderIdMicrosoft:
 		return []byte(s), nil
 	case IdentityProviderIdMicrosoftv2:
+		return []byte(s), nil
+	case IdentityProviderIdChatgpt:
 		return []byte(s), nil
 	case IdentityProviderIdVercelmp:
 		return []byte(s), nil
@@ -8156,6 +8476,9 @@ func (s *IdentityProviderId) UnmarshalText(data []byte) error {
 		return nil
 	case IdentityProviderIdMicrosoftv2:
 		*s = IdentityProviderIdMicrosoftv2
+		return nil
+	case IdentityProviderIdChatgpt:
+		*s = IdentityProviderIdChatgpt
 		return nil
 	case IdentityProviderIdVercelmp:
 		*s = IdentityProviderIdVercelmp
@@ -8474,6 +8797,22 @@ func (s *ListNeonAuthIntegrationsResponse) GetData() []NeonAuthIntegration {
 // SetData sets the value of Data.
 func (s *ListNeonAuthIntegrationsResponse) SetData(val []NeonAuthIntegration) {
 	s.Data = val
+}
+
+// Ref: #/components/schemas/ListNeonAuthOAuthClientsResponse
+type ListNeonAuthOAuthClientsResponse struct {
+	// OAuth clients registered for the branch.
+	Clients []NeonAuthOAuthClient `json:"clients"`
+}
+
+// GetClients returns the value of Clients.
+func (s *ListNeonAuthOAuthClientsResponse) GetClients() []NeonAuthOAuthClient {
+	return s.Clients
+}
+
+// SetClients sets the value of Clients.
+func (s *ListNeonAuthOAuthClientsResponse) SetClients(val []NeonAuthOAuthClient) {
+	s.Clients = val
 }
 
 // Ref: #/components/schemas/ListNeonAuthOauthProvidersResponse
@@ -9199,16 +9538,26 @@ func (s *NeonAuthAddDomainToRedirectURIWhitelistRequest) SetAuthProvider(val Neo
 
 // Ref: #/components/schemas/NeonAuthAddOAuthProviderRequest
 type NeonAuthAddOAuthProviderRequest struct {
-	// OAuth provider to configure for Neon Auth. Known values: `google`, `github`, `microsoft`, `vercel`.
+	// OAuth provider to configure for Neon Auth. Known values: `google`, `github`, `microsoft`, `vercel`,
+	// `apple`, `discord`. `discord` requires custom credentials: set `client_id` and `client_secret` from
+	// your Discord application. `apple` requires custom credentials: set `client_id` to the Services ID,
+	// `client_secret` to the contents of the `.p8` private key, and supply `apple_team_id` and
+	// `apple_key_id`.
 	ID NeonAuthOauthProviderId `json:"id"`
 	// The client ID issued by the OAuth provider for your application. Used to identify the application
 	// during the OAuth flow.
 	ClientID OptString `json:"client_id"`
-	// OAuth client secret for the provider.
+	// OAuth client secret for the provider. For `apple`, the contents of the Sign in with Apple `.p8`
+	// private key. For `microsoft`, the client secret value from Microsoft Entra ID.
 	ClientSecret OptString `json:"client_secret"`
 	// Tenant ID for the Microsoft OAuth provider. Only relevant when the OAuth provider is Microsoft; omit
 	// or leave blank for other providers.
 	MicrosoftTenantID OptString `json:"microsoft_tenant_id"`
+	// Apple Developer Team ID. Only relevant when the OAuth provider is Apple; omit for other providers.
+	AppleTeamID OptString `json:"apple_team_id"`
+	// Key ID of the Sign in with Apple private key supplied in `client_secret`. Only relevant when the
+	// OAuth provider is Apple; omit for other providers.
+	AppleKeyID OptString `json:"apple_key_id"`
 }
 
 // GetID returns the value of ID.
@@ -9231,6 +9580,16 @@ func (s *NeonAuthAddOAuthProviderRequest) GetMicrosoftTenantID() OptString {
 	return s.MicrosoftTenantID
 }
 
+// GetAppleTeamID returns the value of AppleTeamID.
+func (s *NeonAuthAddOAuthProviderRequest) GetAppleTeamID() OptString {
+	return s.AppleTeamID
+}
+
+// GetAppleKeyID returns the value of AppleKeyID.
+func (s *NeonAuthAddOAuthProviderRequest) GetAppleKeyID() OptString {
+	return s.AppleKeyID
+}
+
 // SetID sets the value of ID.
 func (s *NeonAuthAddOAuthProviderRequest) SetID(val NeonAuthOauthProviderId) {
 	s.ID = val
@@ -9249,6 +9608,16 @@ func (s *NeonAuthAddOAuthProviderRequest) SetClientSecret(val OptString) {
 // SetMicrosoftTenantID sets the value of MicrosoftTenantID.
 func (s *NeonAuthAddOAuthProviderRequest) SetMicrosoftTenantID(val OptString) {
 	s.MicrosoftTenantID = val
+}
+
+// SetAppleTeamID sets the value of AppleTeamID.
+func (s *NeonAuthAddOAuthProviderRequest) SetAppleTeamID(val OptString) {
+	s.AppleTeamID = val
+}
+
+// SetAppleKeyID sets the value of AppleKeyID.
+func (s *NeonAuthAddOAuthProviderRequest) SetAppleKeyID(val OptString) {
+	s.AppleKeyID = val
 }
 
 // Ref: #/components/schemas/NeonAuthAllowLocalhostResponse
@@ -9621,8 +9990,13 @@ type NeonAuthEmailAndPasswordConfig struct {
 	SendVerificationEmailOnSignUp bool `json:"send_verification_email_on_sign_up"`
 	// Whether to send a verification email when users sign in.
 	SendVerificationEmailOnSignIn bool `json:"send_verification_email_on_sign_in"`
-	// Whether to disable new user sign ups.
+	// Whether to disable new user sign ups. When true, email and password sign-up is rejected, and an
+	// email OTP sign-in for an email with no account returns the same response as for a known account but
+	// sends no OTP, so the subsequent verification fails with `INVALID_OTP`. Existing users are
+	// unaffected.
 	DisableSignUp bool `json:"disable_sign_up"`
+	// Whether all of a user's sessions are revoked when their password is reset.
+	RevokeSessionsOnPasswordReset bool `json:"revoke_sessions_on_password_reset"`
 }
 
 // GetEnabled returns the value of Enabled.
@@ -9660,6 +10034,11 @@ func (s *NeonAuthEmailAndPasswordConfig) GetDisableSignUp() bool {
 	return s.DisableSignUp
 }
 
+// GetRevokeSessionsOnPasswordReset returns the value of RevokeSessionsOnPasswordReset.
+func (s *NeonAuthEmailAndPasswordConfig) GetRevokeSessionsOnPasswordReset() bool {
+	return s.RevokeSessionsOnPasswordReset
+}
+
 // SetEnabled sets the value of Enabled.
 func (s *NeonAuthEmailAndPasswordConfig) SetEnabled(val bool) {
 	s.Enabled = val
@@ -9695,6 +10074,11 @@ func (s *NeonAuthEmailAndPasswordConfig) SetDisableSignUp(val bool) {
 	s.DisableSignUp = val
 }
 
+// SetRevokeSessionsOnPasswordReset sets the value of RevokeSessionsOnPasswordReset.
+func (s *NeonAuthEmailAndPasswordConfig) SetRevokeSessionsOnPasswordReset(val bool) {
+	s.RevokeSessionsOnPasswordReset = val
+}
+
 // Ref: #/components/schemas/NeonAuthEmailAndPasswordConfigUpdate
 type NeonAuthEmailAndPasswordConfigUpdate struct {
 	// Controls whether email and password authentication is enabled for this project. When omitted from an
@@ -9711,8 +10095,14 @@ type NeonAuthEmailAndPasswordConfigUpdate struct {
 	SendVerificationEmailOnSignUp OptBool `json:"send_verification_email_on_sign_up"`
 	// Whether to send a verification email when a user with an unverified email signs in.
 	SendVerificationEmailOnSignIn OptBool `json:"send_verification_email_on_sign_in"`
-	// Whether to disable new user sign ups. When omitted, the current setting is not changed.
+	// Whether to disable new user sign ups. When true, email and password sign-up is rejected, and an
+	// email OTP sign-in for an email with no account returns the same response as for a known account but
+	// sends no OTP, so the subsequent verification fails with `INVALID_OTP`. Existing users are
+	// unaffected. When omitted, the current setting is not changed.
 	DisableSignUp OptBool `json:"disable_sign_up"`
+	// Whether all of a user's sessions are revoked when their password is reset. When omitted, the current
+	// setting is not changed.
+	RevokeSessionsOnPasswordReset OptBool `json:"revoke_sessions_on_password_reset"`
 }
 
 // GetEnabled returns the value of Enabled.
@@ -9750,6 +10140,11 @@ func (s *NeonAuthEmailAndPasswordConfigUpdate) GetDisableSignUp() OptBool {
 	return s.DisableSignUp
 }
 
+// GetRevokeSessionsOnPasswordReset returns the value of RevokeSessionsOnPasswordReset.
+func (s *NeonAuthEmailAndPasswordConfigUpdate) GetRevokeSessionsOnPasswordReset() OptBool {
+	return s.RevokeSessionsOnPasswordReset
+}
+
 // SetEnabled sets the value of Enabled.
 func (s *NeonAuthEmailAndPasswordConfigUpdate) SetEnabled(val OptBool) {
 	s.Enabled = val
@@ -9783,6 +10178,11 @@ func (s *NeonAuthEmailAndPasswordConfigUpdate) SetSendVerificationEmailOnSignIn(
 // SetDisableSignUp sets the value of DisableSignUp.
 func (s *NeonAuthEmailAndPasswordConfigUpdate) SetDisableSignUp(val OptBool) {
 	s.DisableSignUp = val
+}
+
+// SetRevokeSessionsOnPasswordReset sets the value of RevokeSessionsOnPasswordReset.
+func (s *NeonAuthEmailAndPasswordConfigUpdate) SetRevokeSessionsOnPasswordReset(val OptBool) {
+	s.RevokeSessionsOnPasswordReset = val
 }
 
 // Ref: #/components/schemas/NeonAuthEmailServerConfig
@@ -10126,6 +10526,22 @@ func (s *NeonAuthIntegration) SetName(val OptString) {
 	s.Name = val
 }
 
+// Ref: #/components/schemas/NeonAuthLogsExportConfig
+type NeonAuthLogsExportConfig struct {
+	// Whether Neon Auth events are exported to Neon Platform logs.
+	Enabled bool `json:"enabled"`
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *NeonAuthLogsExportConfig) GetEnabled() bool {
+	return s.Enabled
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *NeonAuthLogsExportConfig) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
 // Ref: #/components/schemas/NeonAuthMagicLinkConfig
 type NeonAuthMagicLinkConfig struct {
 	// Whether the magic link plugin is enabled.
@@ -10206,6 +10622,654 @@ func (s *NeonAuthMagicLinkConfigUpdate) SetDisableSignUp(val OptBool) {
 	s.DisableSignUp = val
 }
 
+// Ref: #/components/schemas/NeonAuthOAuthClient
+type NeonAuthOAuthClient struct {
+	// The OAuth client ID.
+	ClientID string `json:"client_id"`
+	// Display name of the client.
+	Name string                  `json:"name"`
+	Type NeonAuthOAuthClientType `json:"type"`
+	// Redirect URIs the client may use.
+	RedirectUris []string `json:"redirect_uris"`
+	// Identifiers of the protected resources the client is linked to.
+	Resources []string `json:"resources"`
+	// Whether users are not asked for consent when authorizing this client.
+	SkipConsent bool `json:"skip_consent"`
+	// Whether the client is disabled.
+	Disabled bool `json:"disabled"`
+	// When the client was created.
+	CreatedAt OptDateTime `json:"created_at"`
+}
+
+// GetClientID returns the value of ClientID.
+func (s *NeonAuthOAuthClient) GetClientID() string {
+	return s.ClientID
+}
+
+// GetName returns the value of Name.
+func (s *NeonAuthOAuthClient) GetName() string {
+	return s.Name
+}
+
+// GetType returns the value of Type.
+func (s *NeonAuthOAuthClient) GetType() NeonAuthOAuthClientType {
+	return s.Type
+}
+
+// GetRedirectUris returns the value of RedirectUris.
+func (s *NeonAuthOAuthClient) GetRedirectUris() []string {
+	return s.RedirectUris
+}
+
+// GetResources returns the value of Resources.
+func (s *NeonAuthOAuthClient) GetResources() []string {
+	return s.Resources
+}
+
+// GetSkipConsent returns the value of SkipConsent.
+func (s *NeonAuthOAuthClient) GetSkipConsent() bool {
+	return s.SkipConsent
+}
+
+// GetDisabled returns the value of Disabled.
+func (s *NeonAuthOAuthClient) GetDisabled() bool {
+	return s.Disabled
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *NeonAuthOAuthClient) GetCreatedAt() OptDateTime {
+	return s.CreatedAt
+}
+
+// SetClientID sets the value of ClientID.
+func (s *NeonAuthOAuthClient) SetClientID(val string) {
+	s.ClientID = val
+}
+
+// SetName sets the value of Name.
+func (s *NeonAuthOAuthClient) SetName(val string) {
+	s.Name = val
+}
+
+// SetType sets the value of Type.
+func (s *NeonAuthOAuthClient) SetType(val NeonAuthOAuthClientType) {
+	s.Type = val
+}
+
+// SetRedirectUris sets the value of RedirectUris.
+func (s *NeonAuthOAuthClient) SetRedirectUris(val []string) {
+	s.RedirectUris = val
+}
+
+// SetResources sets the value of Resources.
+func (s *NeonAuthOAuthClient) SetResources(val []string) {
+	s.Resources = val
+}
+
+// SetSkipConsent sets the value of SkipConsent.
+func (s *NeonAuthOAuthClient) SetSkipConsent(val bool) {
+	s.SkipConsent = val
+}
+
+// SetDisabled sets the value of Disabled.
+func (s *NeonAuthOAuthClient) SetDisabled(val bool) {
+	s.Disabled = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *NeonAuthOAuthClient) SetCreatedAt(val OptDateTime) {
+	s.CreatedAt = val
+}
+
+// Ref: #/components/schemas/NeonAuthOAuthClientCreateRequest
+type NeonAuthOAuthClientCreateRequest struct {
+	// Display name of the client.
+	Name string `json:"name"`
+	// Redirect URIs the client may use. Must be https, or http on loopback hosts when localhost is
+	// allowed.
+	RedirectUris []string                `json:"redirect_uris"`
+	Type         NeonAuthOAuthClientType `json:"type"`
+	// Identifiers of the protected resources to link the client to. Each must be configured on the OAuth
+	// provider plugin.
+	Resources []string `json:"resources"`
+	// Whether to skip the consent prompt for this client.
+	SkipConsent OptBool `json:"skip_consent"`
+}
+
+// GetName returns the value of Name.
+func (s *NeonAuthOAuthClientCreateRequest) GetName() string {
+	return s.Name
+}
+
+// GetRedirectUris returns the value of RedirectUris.
+func (s *NeonAuthOAuthClientCreateRequest) GetRedirectUris() []string {
+	return s.RedirectUris
+}
+
+// GetType returns the value of Type.
+func (s *NeonAuthOAuthClientCreateRequest) GetType() NeonAuthOAuthClientType {
+	return s.Type
+}
+
+// GetResources returns the value of Resources.
+func (s *NeonAuthOAuthClientCreateRequest) GetResources() []string {
+	return s.Resources
+}
+
+// GetSkipConsent returns the value of SkipConsent.
+func (s *NeonAuthOAuthClientCreateRequest) GetSkipConsent() OptBool {
+	return s.SkipConsent
+}
+
+// SetName sets the value of Name.
+func (s *NeonAuthOAuthClientCreateRequest) SetName(val string) {
+	s.Name = val
+}
+
+// SetRedirectUris sets the value of RedirectUris.
+func (s *NeonAuthOAuthClientCreateRequest) SetRedirectUris(val []string) {
+	s.RedirectUris = val
+}
+
+// SetType sets the value of Type.
+func (s *NeonAuthOAuthClientCreateRequest) SetType(val NeonAuthOAuthClientType) {
+	s.Type = val
+}
+
+// SetResources sets the value of Resources.
+func (s *NeonAuthOAuthClientCreateRequest) SetResources(val []string) {
+	s.Resources = val
+}
+
+// SetSkipConsent sets the value of SkipConsent.
+func (s *NeonAuthOAuthClientCreateRequest) SetSkipConsent(val OptBool) {
+	s.SkipConsent = val
+}
+
+// Merged schema.
+// Ref: #/components/schemas/NeonAuthOAuthClientCreated
+type NeonAuthOAuthClientCreated struct {
+	// The OAuth client ID.
+	ClientID string `json:"client_id"`
+	// Display name of the client.
+	Name string                  `json:"name"`
+	Type NeonAuthOAuthClientType `json:"type"`
+	// Redirect URIs the client may use.
+	RedirectUris []string `json:"redirect_uris"`
+	// Identifiers of the protected resources the client is linked to.
+	Resources []string `json:"resources"`
+	// Whether users are not asked for consent when authorizing this client.
+	SkipConsent bool `json:"skip_consent"`
+	// Whether the client is disabled.
+	Disabled bool `json:"disabled"`
+	// When the client was created.
+	CreatedAt OptDateTime `json:"created_at"`
+	// The client secret. Returned only for confidential clients and only in this response.
+	ClientSecret OptString `json:"client_secret"`
+}
+
+// GetClientID returns the value of ClientID.
+func (s *NeonAuthOAuthClientCreated) GetClientID() string {
+	return s.ClientID
+}
+
+// GetName returns the value of Name.
+func (s *NeonAuthOAuthClientCreated) GetName() string {
+	return s.Name
+}
+
+// GetType returns the value of Type.
+func (s *NeonAuthOAuthClientCreated) GetType() NeonAuthOAuthClientType {
+	return s.Type
+}
+
+// GetRedirectUris returns the value of RedirectUris.
+func (s *NeonAuthOAuthClientCreated) GetRedirectUris() []string {
+	return s.RedirectUris
+}
+
+// GetResources returns the value of Resources.
+func (s *NeonAuthOAuthClientCreated) GetResources() []string {
+	return s.Resources
+}
+
+// GetSkipConsent returns the value of SkipConsent.
+func (s *NeonAuthOAuthClientCreated) GetSkipConsent() bool {
+	return s.SkipConsent
+}
+
+// GetDisabled returns the value of Disabled.
+func (s *NeonAuthOAuthClientCreated) GetDisabled() bool {
+	return s.Disabled
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *NeonAuthOAuthClientCreated) GetCreatedAt() OptDateTime {
+	return s.CreatedAt
+}
+
+// GetClientSecret returns the value of ClientSecret.
+func (s *NeonAuthOAuthClientCreated) GetClientSecret() OptString {
+	return s.ClientSecret
+}
+
+// SetClientID sets the value of ClientID.
+func (s *NeonAuthOAuthClientCreated) SetClientID(val string) {
+	s.ClientID = val
+}
+
+// SetName sets the value of Name.
+func (s *NeonAuthOAuthClientCreated) SetName(val string) {
+	s.Name = val
+}
+
+// SetType sets the value of Type.
+func (s *NeonAuthOAuthClientCreated) SetType(val NeonAuthOAuthClientType) {
+	s.Type = val
+}
+
+// SetRedirectUris sets the value of RedirectUris.
+func (s *NeonAuthOAuthClientCreated) SetRedirectUris(val []string) {
+	s.RedirectUris = val
+}
+
+// SetResources sets the value of Resources.
+func (s *NeonAuthOAuthClientCreated) SetResources(val []string) {
+	s.Resources = val
+}
+
+// SetSkipConsent sets the value of SkipConsent.
+func (s *NeonAuthOAuthClientCreated) SetSkipConsent(val bool) {
+	s.SkipConsent = val
+}
+
+// SetDisabled sets the value of Disabled.
+func (s *NeonAuthOAuthClientCreated) SetDisabled(val bool) {
+	s.Disabled = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *NeonAuthOAuthClientCreated) SetCreatedAt(val OptDateTime) {
+	s.CreatedAt = val
+}
+
+// SetClientSecret sets the value of ClientSecret.
+func (s *NeonAuthOAuthClientCreated) SetClientSecret(val OptString) {
+	s.ClientSecret = val
+}
+
+// Ref: #/components/schemas/NeonAuthOAuthClientSecret
+type NeonAuthOAuthClientSecret struct {
+	// The OAuth client ID.
+	ClientID string `json:"client_id"`
+	// The new client secret. Shown only once.
+	ClientSecret string `json:"client_secret"`
+}
+
+// GetClientID returns the value of ClientID.
+func (s *NeonAuthOAuthClientSecret) GetClientID() string {
+	return s.ClientID
+}
+
+// GetClientSecret returns the value of ClientSecret.
+func (s *NeonAuthOAuthClientSecret) GetClientSecret() string {
+	return s.ClientSecret
+}
+
+// SetClientID sets the value of ClientID.
+func (s *NeonAuthOAuthClientSecret) SetClientID(val string) {
+	s.ClientID = val
+}
+
+// SetClientSecret sets the value of ClientSecret.
+func (s *NeonAuthOAuthClientSecret) SetClientSecret(val string) {
+	s.ClientSecret = val
+}
+
+// Confidential clients authenticate with a client secret. Public clients have no secret.
+// Ref: #/components/schemas/NeonAuthOAuthClientType
+type NeonAuthOAuthClientType string
+
+const (
+	NeonAuthOAuthClientTypeConfidential NeonAuthOAuthClientType = "confidential"
+	NeonAuthOAuthClientTypePublic       NeonAuthOAuthClientType = "public"
+)
+
+// AllValues returns all NeonAuthOAuthClientType values.
+func (NeonAuthOAuthClientType) AllValues() []NeonAuthOAuthClientType {
+	return []NeonAuthOAuthClientType{
+		NeonAuthOAuthClientTypeConfidential,
+		NeonAuthOAuthClientTypePublic,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NeonAuthOAuthClientType) MarshalText() ([]byte, error) {
+	switch s {
+	case NeonAuthOAuthClientTypeConfidential:
+		return []byte(s), nil
+	case NeonAuthOAuthClientTypePublic:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NeonAuthOAuthClientType) UnmarshalText(data []byte) error {
+	switch NeonAuthOAuthClientType(data) {
+	case NeonAuthOAuthClientTypeConfidential:
+		*s = NeonAuthOAuthClientTypeConfidential
+		return nil
+	case NeonAuthOAuthClientTypePublic:
+		*s = NeonAuthOAuthClientTypePublic
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// At least one field must be provided.
+// Ref: #/components/schemas/NeonAuthOAuthClientUpdateRequest
+type NeonAuthOAuthClientUpdateRequest struct {
+	// Display name of the client.
+	Name OptString `json:"name"`
+	// Redirect URIs the client may use. When provided, replaces the stored list.
+	RedirectUris []string `json:"redirect_uris"`
+	// Whether to skip the consent prompt for this client.
+	SkipConsent OptBool `json:"skip_consent"`
+	// Whether the client is disabled.
+	Disabled OptBool `json:"disabled"`
+	// Identifiers of the protected resources to link the client to. When provided, replaces the stored
+	// list.
+	Resources []string `json:"resources"`
+}
+
+// GetName returns the value of Name.
+func (s *NeonAuthOAuthClientUpdateRequest) GetName() OptString {
+	return s.Name
+}
+
+// GetRedirectUris returns the value of RedirectUris.
+func (s *NeonAuthOAuthClientUpdateRequest) GetRedirectUris() []string {
+	return s.RedirectUris
+}
+
+// GetSkipConsent returns the value of SkipConsent.
+func (s *NeonAuthOAuthClientUpdateRequest) GetSkipConsent() OptBool {
+	return s.SkipConsent
+}
+
+// GetDisabled returns the value of Disabled.
+func (s *NeonAuthOAuthClientUpdateRequest) GetDisabled() OptBool {
+	return s.Disabled
+}
+
+// GetResources returns the value of Resources.
+func (s *NeonAuthOAuthClientUpdateRequest) GetResources() []string {
+	return s.Resources
+}
+
+// SetName sets the value of Name.
+func (s *NeonAuthOAuthClientUpdateRequest) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetRedirectUris sets the value of RedirectUris.
+func (s *NeonAuthOAuthClientUpdateRequest) SetRedirectUris(val []string) {
+	s.RedirectUris = val
+}
+
+// SetSkipConsent sets the value of SkipConsent.
+func (s *NeonAuthOAuthClientUpdateRequest) SetSkipConsent(val OptBool) {
+	s.SkipConsent = val
+}
+
+// SetDisabled sets the value of Disabled.
+func (s *NeonAuthOAuthClientUpdateRequest) SetDisabled(val OptBool) {
+	s.Disabled = val
+}
+
+// SetResources sets the value of Resources.
+func (s *NeonAuthOAuthClientUpdateRequest) SetResources(val []string) {
+	s.Resources = val
+}
+
+// Ref: #/components/schemas/NeonAuthOAuthProviderConfig
+type NeonAuthOAuthProviderConfig struct {
+	// Whether the OAuth provider plugin is enabled.
+	Enabled bool `json:"enabled"`
+	// URL of the page that authorization requests redirect to for sign-in.
+	LoginPage OptString `json:"login_page"`
+	// URL of the page that authorization requests redirect to for consent.
+	ConsentPage OptString `json:"consent_page"`
+	// MCP resource configuration.
+	Mcp OptNeonAuthOAuthProviderMcp `json:"mcp"`
+	// Protected resources that clients can be linked to.
+	Resources []NeonAuthOAuthProviderResource `json:"resources"`
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *NeonAuthOAuthProviderConfig) GetEnabled() bool {
+	return s.Enabled
+}
+
+// GetLoginPage returns the value of LoginPage.
+func (s *NeonAuthOAuthProviderConfig) GetLoginPage() OptString {
+	return s.LoginPage
+}
+
+// GetConsentPage returns the value of ConsentPage.
+func (s *NeonAuthOAuthProviderConfig) GetConsentPage() OptString {
+	return s.ConsentPage
+}
+
+// GetMcp returns the value of Mcp.
+func (s *NeonAuthOAuthProviderConfig) GetMcp() OptNeonAuthOAuthProviderMcp {
+	return s.Mcp
+}
+
+// GetResources returns the value of Resources.
+func (s *NeonAuthOAuthProviderConfig) GetResources() []NeonAuthOAuthProviderResource {
+	return s.Resources
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *NeonAuthOAuthProviderConfig) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
+// SetLoginPage sets the value of LoginPage.
+func (s *NeonAuthOAuthProviderConfig) SetLoginPage(val OptString) {
+	s.LoginPage = val
+}
+
+// SetConsentPage sets the value of ConsentPage.
+func (s *NeonAuthOAuthProviderConfig) SetConsentPage(val OptString) {
+	s.ConsentPage = val
+}
+
+// SetMcp sets the value of Mcp.
+func (s *NeonAuthOAuthProviderConfig) SetMcp(val OptNeonAuthOAuthProviderMcp) {
+	s.Mcp = val
+}
+
+// SetResources sets the value of Resources.
+func (s *NeonAuthOAuthProviderConfig) SetResources(val []NeonAuthOAuthProviderResource) {
+	s.Resources = val
+}
+
+// Ref: #/components/schemas/NeonAuthOAuthProviderConfigUpdate
+type NeonAuthOAuthProviderConfigUpdate struct {
+	// Whether the OAuth provider plugin is enabled.
+	Enabled OptBool `json:"enabled"`
+	// URL of the page that authorization requests redirect to for sign-in.
+	LoginPage OptString `json:"login_page"`
+	// URL of the page that authorization requests redirect to for consent.
+	ConsentPage OptString `json:"consent_page"`
+	// MCP resource configuration. When provided, `resource` is required and the stored MCP configuration
+	// is replaced as a whole.
+	Mcp OptNeonAuthOAuthProviderMcpUpdate `json:"mcp"`
+	// Protected resources that clients can be linked to. When provided, replaces the stored list.
+	Resources []NeonAuthOAuthProviderResource `json:"resources"`
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *NeonAuthOAuthProviderConfigUpdate) GetEnabled() OptBool {
+	return s.Enabled
+}
+
+// GetLoginPage returns the value of LoginPage.
+func (s *NeonAuthOAuthProviderConfigUpdate) GetLoginPage() OptString {
+	return s.LoginPage
+}
+
+// GetConsentPage returns the value of ConsentPage.
+func (s *NeonAuthOAuthProviderConfigUpdate) GetConsentPage() OptString {
+	return s.ConsentPage
+}
+
+// GetMcp returns the value of Mcp.
+func (s *NeonAuthOAuthProviderConfigUpdate) GetMcp() OptNeonAuthOAuthProviderMcpUpdate {
+	return s.Mcp
+}
+
+// GetResources returns the value of Resources.
+func (s *NeonAuthOAuthProviderConfigUpdate) GetResources() []NeonAuthOAuthProviderResource {
+	return s.Resources
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *NeonAuthOAuthProviderConfigUpdate) SetEnabled(val OptBool) {
+	s.Enabled = val
+}
+
+// SetLoginPage sets the value of LoginPage.
+func (s *NeonAuthOAuthProviderConfigUpdate) SetLoginPage(val OptString) {
+	s.LoginPage = val
+}
+
+// SetConsentPage sets the value of ConsentPage.
+func (s *NeonAuthOAuthProviderConfigUpdate) SetConsentPage(val OptString) {
+	s.ConsentPage = val
+}
+
+// SetMcp sets the value of Mcp.
+func (s *NeonAuthOAuthProviderConfigUpdate) SetMcp(val OptNeonAuthOAuthProviderMcpUpdate) {
+	s.Mcp = val
+}
+
+// SetResources sets the value of Resources.
+func (s *NeonAuthOAuthProviderConfigUpdate) SetResources(val []NeonAuthOAuthProviderResource) {
+	s.Resources = val
+}
+
+// Ref: #/components/schemas/NeonAuthOAuthProviderMcp
+type NeonAuthOAuthProviderMcp struct {
+	// The MCP server URL that MCP clients (Client ID Metadata Document and dynamically registered) are
+	// linked to. Required for either to be accepted.
+	Resource OptString `json:"resource"`
+	// Legacy: whether MCP clients may register themselves via dynamic client registration (RFC 7591).
+	// Deprecated in favor of Client ID Metadata Documents (CIMD), which are controlled by
+	// `client_id_metadata_documents`. Defaults to false, and takes effect only when an MCP resource is
+	// configured; reads report false otherwise. When false, only CIMD clients and clients created through
+	// the OAuth clients API can be used, and they can still be linked to the MCP resource.
+	DynamicRegistration OptBool `json:"dynamic_registration"`
+	// Whether MCP clients may identify themselves with an https Client ID Metadata Document (CIMD) URL.
+	// Recommended over dynamic registration. When false, new CIMD clients are rejected and existing CIMD
+	// clients fail closed.
+	ClientIDMetadataDocuments OptBool `json:"client_id_metadata_documents"`
+}
+
+// GetResource returns the value of Resource.
+func (s *NeonAuthOAuthProviderMcp) GetResource() OptString {
+	return s.Resource
+}
+
+// GetDynamicRegistration returns the value of DynamicRegistration.
+func (s *NeonAuthOAuthProviderMcp) GetDynamicRegistration() OptBool {
+	return s.DynamicRegistration
+}
+
+// GetClientIDMetadataDocuments returns the value of ClientIDMetadataDocuments.
+func (s *NeonAuthOAuthProviderMcp) GetClientIDMetadataDocuments() OptBool {
+	return s.ClientIDMetadataDocuments
+}
+
+// SetResource sets the value of Resource.
+func (s *NeonAuthOAuthProviderMcp) SetResource(val OptString) {
+	s.Resource = val
+}
+
+// SetDynamicRegistration sets the value of DynamicRegistration.
+func (s *NeonAuthOAuthProviderMcp) SetDynamicRegistration(val OptBool) {
+	s.DynamicRegistration = val
+}
+
+// SetClientIDMetadataDocuments sets the value of ClientIDMetadataDocuments.
+func (s *NeonAuthOAuthProviderMcp) SetClientIDMetadataDocuments(val OptBool) {
+	s.ClientIDMetadataDocuments = val
+}
+
+// Ref: #/components/schemas/NeonAuthOAuthProviderMcpUpdate
+type NeonAuthOAuthProviderMcpUpdate struct {
+	// The MCP server URL that MCP clients (Client ID Metadata Document and dynamically registered) are
+	// linked to. Required for either to be accepted.
+	Resource string `json:"resource"`
+	// Whether MCP clients may register themselves via dynamic client registration (RFC 7591). When
+	// omitted, the stored value is kept.
+	DynamicRegistration OptBool `json:"dynamic_registration"`
+	// Whether MCP clients may identify themselves with an https Client ID Metadata Document (CIMD) URL.
+	// When omitted, the stored value is kept.
+	ClientIDMetadataDocuments OptBool `json:"client_id_metadata_documents"`
+}
+
+// GetResource returns the value of Resource.
+func (s *NeonAuthOAuthProviderMcpUpdate) GetResource() string {
+	return s.Resource
+}
+
+// GetDynamicRegistration returns the value of DynamicRegistration.
+func (s *NeonAuthOAuthProviderMcpUpdate) GetDynamicRegistration() OptBool {
+	return s.DynamicRegistration
+}
+
+// GetClientIDMetadataDocuments returns the value of ClientIDMetadataDocuments.
+func (s *NeonAuthOAuthProviderMcpUpdate) GetClientIDMetadataDocuments() OptBool {
+	return s.ClientIDMetadataDocuments
+}
+
+// SetResource sets the value of Resource.
+func (s *NeonAuthOAuthProviderMcpUpdate) SetResource(val string) {
+	s.Resource = val
+}
+
+// SetDynamicRegistration sets the value of DynamicRegistration.
+func (s *NeonAuthOAuthProviderMcpUpdate) SetDynamicRegistration(val OptBool) {
+	s.DynamicRegistration = val
+}
+
+// SetClientIDMetadataDocuments sets the value of ClientIDMetadataDocuments.
+func (s *NeonAuthOAuthProviderMcpUpdate) SetClientIDMetadataDocuments(val OptBool) {
+	s.ClientIDMetadataDocuments = val
+}
+
+// Ref: #/components/schemas/NeonAuthOAuthProviderResource
+type NeonAuthOAuthProviderResource struct {
+	// Absolute URL identifying a protected resource. Issued access tokens carry it as their audience.
+	Identifier string `json:"identifier"`
+}
+
+// GetIdentifier returns the value of Identifier.
+func (s *NeonAuthOAuthProviderResource) GetIdentifier() string {
+	return s.Identifier
+}
+
+// SetIdentifier sets the value of Identifier.
+func (s *NeonAuthOAuthProviderResource) SetIdentifier(val string) {
+	s.Identifier = val
+}
+
 // Ref: #/components/schemas/NeonAuthOauthProvider
 type NeonAuthOauthProvider struct {
 	// The OAuth provider's ID.
@@ -10217,8 +11281,16 @@ type NeonAuthOauthProvider struct {
 	// Public identifier for the OAuth application, issued by the provider when the application is
 	// registered.
 	ClientID OptString `json:"client_id"`
-	// OAuth client secret for the provider.
+	// Masked OAuth client secret for the provider. For `apple`, a masked fingerprint of the Sign in with
+	// Apple `.p8` private key; the key itself is never returned.
 	ClientSecret OptString `json:"client_secret"`
+	// Tenant ID of the Microsoft OAuth provider. Present only for the Microsoft OAuth provider when a
+	// tenant is configured.
+	MicrosoftTenantID OptString `json:"microsoft_tenant_id"`
+	// Apple Developer Team ID. Present only for the Apple OAuth provider.
+	AppleTeamID OptString `json:"apple_team_id"`
+	// Key ID of the Sign in with Apple private key. Present only for the Apple OAuth provider.
+	AppleKeyID OptString `json:"apple_key_id"`
 }
 
 // GetID returns the value of ID.
@@ -10241,6 +11313,21 @@ func (s *NeonAuthOauthProvider) GetClientSecret() OptString {
 	return s.ClientSecret
 }
 
+// GetMicrosoftTenantID returns the value of MicrosoftTenantID.
+func (s *NeonAuthOauthProvider) GetMicrosoftTenantID() OptString {
+	return s.MicrosoftTenantID
+}
+
+// GetAppleTeamID returns the value of AppleTeamID.
+func (s *NeonAuthOauthProvider) GetAppleTeamID() OptString {
+	return s.AppleTeamID
+}
+
+// GetAppleKeyID returns the value of AppleKeyID.
+func (s *NeonAuthOauthProvider) GetAppleKeyID() OptString {
+	return s.AppleKeyID
+}
+
 // SetID sets the value of ID.
 func (s *NeonAuthOauthProvider) SetID(val NeonAuthOauthProviderId) {
 	s.ID = val
@@ -10261,6 +11348,21 @@ func (s *NeonAuthOauthProvider) SetClientSecret(val OptString) {
 	s.ClientSecret = val
 }
 
+// SetMicrosoftTenantID sets the value of MicrosoftTenantID.
+func (s *NeonAuthOauthProvider) SetMicrosoftTenantID(val OptString) {
+	s.MicrosoftTenantID = val
+}
+
+// SetAppleTeamID sets the value of AppleTeamID.
+func (s *NeonAuthOauthProvider) SetAppleTeamID(val OptString) {
+	s.AppleTeamID = val
+}
+
+// SetAppleKeyID sets the value of AppleKeyID.
+func (s *NeonAuthOauthProvider) SetAppleKeyID(val OptString) {
+	s.AppleKeyID = val
+}
+
 // Ref: #/components/schemas/NeonAuthOauthProviderId
 type NeonAuthOauthProviderId string
 
@@ -10269,6 +11371,8 @@ const (
 	NeonAuthOauthProviderIdGithub    NeonAuthOauthProviderId = "github"
 	NeonAuthOauthProviderIdMicrosoft NeonAuthOauthProviderId = "microsoft"
 	NeonAuthOauthProviderIdVercel    NeonAuthOauthProviderId = "vercel"
+	NeonAuthOauthProviderIdApple     NeonAuthOauthProviderId = "apple"
+	NeonAuthOauthProviderIdDiscord   NeonAuthOauthProviderId = "discord"
 )
 
 // AllValues returns all NeonAuthOauthProviderId values.
@@ -10278,6 +11382,8 @@ func (NeonAuthOauthProviderId) AllValues() []NeonAuthOauthProviderId {
 		NeonAuthOauthProviderIdGithub,
 		NeonAuthOauthProviderIdMicrosoft,
 		NeonAuthOauthProviderIdVercel,
+		NeonAuthOauthProviderIdApple,
+		NeonAuthOauthProviderIdDiscord,
 	}
 }
 
@@ -10291,6 +11397,10 @@ func (s NeonAuthOauthProviderId) MarshalText() ([]byte, error) {
 	case NeonAuthOauthProviderIdMicrosoft:
 		return []byte(s), nil
 	case NeonAuthOauthProviderIdVercel:
+		return []byte(s), nil
+	case NeonAuthOauthProviderIdApple:
+		return []byte(s), nil
+	case NeonAuthOauthProviderIdDiscord:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -10311,6 +11421,12 @@ func (s *NeonAuthOauthProviderId) UnmarshalText(data []byte) error {
 		return nil
 	case NeonAuthOauthProviderIdVercel:
 		*s = NeonAuthOauthProviderIdVercel
+		return nil
+	case NeonAuthOauthProviderIdApple:
+		*s = NeonAuthOauthProviderIdApple
+		return nil
+	case NeonAuthOauthProviderIdDiscord:
+		*s = NeonAuthOauthProviderIdDiscord
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -10644,6 +11760,9 @@ type NeonAuthPluginConfigs struct {
 	MagicLink OptNeonAuthMagicLinkConfig `json:"magic_link"`
 	// Configuration for the phone number authentication plugin.
 	PhoneNumber OptNeonAuthPhoneNumberConfig `json:"phone_number"`
+	// Configuration for the OAuth provider plugin, which lets Neon Auth act as an OAuth authorization
+	// server for your own clients.
+	OAuthProvider OptNeonAuthOAuthProviderConfig `json:"oauth_provider"`
 	// Email server configuration used to send authentication emails.
 	EmailProvider OptNeonAuthEmailServerConfigResponse `json:"email_provider"`
 	// Configuration for email and password authentication.
@@ -10653,6 +11772,8 @@ type NeonAuthPluginConfigs struct {
 	// Permits authentication requests from localhost origins when true. Intended for local development;
 	// disable in production environments.
 	AllowLocalhost OptBool `json:"allow_localhost"`
+	// Whether Neon Auth events for the branch are exported to Neon Platform logs.
+	LogsExport OptNeonAuthLogsExportConfig `json:"logs_export"`
 }
 
 // GetOrganization returns the value of Organization.
@@ -10668,6 +11789,11 @@ func (s *NeonAuthPluginConfigs) GetMagicLink() OptNeonAuthMagicLinkConfig {
 // GetPhoneNumber returns the value of PhoneNumber.
 func (s *NeonAuthPluginConfigs) GetPhoneNumber() OptNeonAuthPhoneNumberConfig {
 	return s.PhoneNumber
+}
+
+// GetOAuthProvider returns the value of OAuthProvider.
+func (s *NeonAuthPluginConfigs) GetOAuthProvider() OptNeonAuthOAuthProviderConfig {
+	return s.OAuthProvider
 }
 
 // GetEmailProvider returns the value of EmailProvider.
@@ -10690,6 +11816,11 @@ func (s *NeonAuthPluginConfigs) GetAllowLocalhost() OptBool {
 	return s.AllowLocalhost
 }
 
+// GetLogsExport returns the value of LogsExport.
+func (s *NeonAuthPluginConfigs) GetLogsExport() OptNeonAuthLogsExportConfig {
+	return s.LogsExport
+}
+
 // SetOrganization sets the value of Organization.
 func (s *NeonAuthPluginConfigs) SetOrganization(val OptNeonAuthOrganizationConfig) {
 	s.Organization = val
@@ -10703,6 +11834,11 @@ func (s *NeonAuthPluginConfigs) SetMagicLink(val OptNeonAuthMagicLinkConfig) {
 // SetPhoneNumber sets the value of PhoneNumber.
 func (s *NeonAuthPluginConfigs) SetPhoneNumber(val OptNeonAuthPhoneNumberConfig) {
 	s.PhoneNumber = val
+}
+
+// SetOAuthProvider sets the value of OAuthProvider.
+func (s *NeonAuthPluginConfigs) SetOAuthProvider(val OptNeonAuthOAuthProviderConfig) {
+	s.OAuthProvider = val
 }
 
 // SetEmailProvider sets the value of EmailProvider.
@@ -10723,6 +11859,11 @@ func (s *NeonAuthPluginConfigs) SetOAuthProviders(val []NeonAuthOauthProvider) {
 // SetAllowLocalhost sets the value of AllowLocalhost.
 func (s *NeonAuthPluginConfigs) SetAllowLocalhost(val OptBool) {
 	s.AllowLocalhost = val
+}
+
+// SetLogsExport sets the value of LogsExport.
+func (s *NeonAuthPluginConfigs) SetLogsExport(val OptNeonAuthLogsExportConfig) {
+	s.LogsExport = val
 }
 
 // Ref: #/components/schemas/NeonAuthProviderProjectOwnedBy
@@ -10951,11 +12092,19 @@ func (s *NeonAuthTransferAuthProviderProjectResponse) SetURL(val string) {
 type NeonAuthUpdateOAuthProviderRequest struct {
 	// The OAuth client ID registered with the provider. Omit to keep the currently configured value.
 	ClientID OptString `json:"client_id"`
-	// OAuth client secret for the provider. Omit to leave the existing secret unchanged.
+	// OAuth client secret for the provider. Omit to leave the existing secret unchanged. For `apple`, a
+	// new `.p8` private key must be sent together with its `apple_key_id` in the same request; omit both
+	// to keep the stored key.
 	ClientSecret OptString `json:"client_secret"`
 	// The tenant ID scoping the Microsoft OAuth provider. Supply this field when the provider type is
 	// microsoft; it has no effect for other provider types.
 	MicrosoftTenantID OptString `json:"microsoft_tenant_id"`
+	// Apple Developer Team ID. Supply this field when the provider is apple; it has no effect for other
+	// providers.
+	AppleTeamID OptString `json:"apple_team_id"`
+	// Key ID of the Sign in with Apple private key supplied in `client_secret`. Supply this field when the
+	// provider is apple; it has no effect for other providers.
+	AppleKeyID OptString `json:"apple_key_id"`
 }
 
 // GetClientID returns the value of ClientID.
@@ -10973,6 +12122,16 @@ func (s *NeonAuthUpdateOAuthProviderRequest) GetMicrosoftTenantID() OptString {
 	return s.MicrosoftTenantID
 }
 
+// GetAppleTeamID returns the value of AppleTeamID.
+func (s *NeonAuthUpdateOAuthProviderRequest) GetAppleTeamID() OptString {
+	return s.AppleTeamID
+}
+
+// GetAppleKeyID returns the value of AppleKeyID.
+func (s *NeonAuthUpdateOAuthProviderRequest) GetAppleKeyID() OptString {
+	return s.AppleKeyID
+}
+
 // SetClientID sets the value of ClientID.
 func (s *NeonAuthUpdateOAuthProviderRequest) SetClientID(val OptString) {
 	s.ClientID = val
@@ -10988,14 +12147,44 @@ func (s *NeonAuthUpdateOAuthProviderRequest) SetMicrosoftTenantID(val OptString)
 	s.MicrosoftTenantID = val
 }
 
+// SetAppleTeamID sets the value of AppleTeamID.
+func (s *NeonAuthUpdateOAuthProviderRequest) SetAppleTeamID(val OptString) {
+	s.AppleTeamID = val
+}
+
+// SetAppleKeyID sets the value of AppleKeyID.
+func (s *NeonAuthUpdateOAuthProviderRequest) SetAppleKeyID(val OptString) {
+	s.AppleKeyID = val
+}
+
+// Webhook configuration for Neon Auth. Each delivery is an HTTPS POST carrying the headers
+// `Neon-Better-Auth-Signature`, `Neon-Better-Auth-Signature-Kid`, `Neon-Better-Auth-Timestamp`,
+// `Neon-Better-Auth-Event-Type`, `Neon-Better-Auth-Event-Id` and `Neon-Better-Auth-Delivery-Attempt`.
+// The `X-Neon-*` headers (`X-Neon-Signature`, `X-Neon-Signature-Kid`, and so on) carry identical
+// values and are deprecated. The signature is an Ed25519 (`EdDSA`) detached JWS
+// (`<header>..<signature>`) over `<timestamp>.<base64url(body)>`, where `<timestamp>` is the
+// `Neon-Better-Auth-Timestamp` value (Unix milliseconds) and `body` is the raw request body. Verify it
+// with the key whose `kid` matches `Neon-Better-Auth-Signature-Kid` from
+// `<auth base URL>/.well-known/jwks.json`.
 // Ref: #/components/schemas/NeonAuthWebhookConfig
 type NeonAuthWebhookConfig struct {
 	// Whether the webhook is active.
 	Enabled bool `json:"enabled"`
-	// Destination URL that receives webhook event payloads.
+	// Destination URL that receives webhook event payloads. Must use `https://` and a public hostname:
+	// `localhost`, IP-address literals, hostnames that resolve to private or link-local addresses, URLs
+	// with embedded credentials, and Neon-hosted domains are rejected. The one exception under the Neon
+	// domains is a Neon Functions invocation URL
+	// (`https://br-<branch_id>-<slug>.compute.c-<N>.<region>.aws.neon.tech/...`), which is accepted.
 	WebhookURL OptString `json:"webhook_url"`
 	// Event types that trigger this webhook. Covers user lifecycle, email/OTP delivery, organization
 	// invitations, and phone verification events; see the enum for exact values.
+	//
+	// `send.otp` fires whenever an email OTP is sent and, when the phone number plugin is enabled,
+	// whenever a phone OTP is sent (`delivery_preference: "sms"`). It also fires for a first-time email
+	// OTP sign-in where no user exists yet: the payload's `user` then contains only `email` (lowercased)
+	// and `event_data.user_exists` is `false`. For an existing user, `user` carries the full user object
+	// and `user_exists` is `true`. A failed `send.otp` delivery for an email OTP is logged and the sign-in
+	// request still returns 200, so the response does not reveal whether an account exists.
 	EnabledEvents []NeonAuthWebhookConfigEnabledEventsItem `json:"enabled_events"`
 	// Maximum time, in seconds, to wait for a response from the webhook endpoint.
 	TimeoutSeconds OptInt `json:"timeout_seconds"`
@@ -11217,12 +12406,23 @@ type NeonFunctionDeployment struct {
 	// Build lifecycle status of the deployment.
 	Status    NeonFunctionDeploymentStatus `json:"status"`
 	MemoryMib int32                        `json:"memory_mib"`
-	Runtime   string                       `json:"runtime"`
-	CreatedAt string                       `json:"created_at"`
-	// The NAMES of the deployment's environment variables, sorted. Values are encrypted at rest and are
-	// never returned — they are write-only. To change a value, deploy the variable with the new value;
-	// to remove a variable, deploy it with an empty value.
+	// The ceiling set for this deployment, the most WebSocket connections one instance holds at once.
+	// Absent means Neon's default applies.
+	Concurrency OptInt32 `json:"concurrency"`
+	Runtime     string   `json:"runtime"`
+	CreatedAt   string   `json:"created_at"`
+	// The NAMES of ALL the deployment's environment variables, secrets and config alike, sorted. Omitted
+	// when there are none. `secrets` and `config` split the same names by class.
 	Environment []string `json:"environment"`
+	// The NAMES of the deployment's secret variables, sorted. Omitted when there are none. Secret values
+	// are encrypted at rest and are never returned — they are write-only. To change a value, deploy the
+	// variable with the new value in `environment`; to remove it, deploy it with an empty value in
+	// `environment`. A secret can never become config.
+	Secrets []string `json:"secrets"`
+	// The deployment's config variables, name to value. Omitted when there are none. Config values are
+	// encrypted at rest but are returned here. To change one, deploy it in `config`; to remove it, deploy
+	// it with an empty value in `config`; to make it a secret, deploy it with a value in `environment`.
+	Config OptNeonFunctionDeploymentConfig `json:"config"`
 	// Human-readable reason the deployment build failed. Present only when `status` is `failed`.
 	Error OptString `json:"error"`
 }
@@ -11242,6 +12442,11 @@ func (s *NeonFunctionDeployment) GetMemoryMib() int32 {
 	return s.MemoryMib
 }
 
+// GetConcurrency returns the value of Concurrency.
+func (s *NeonFunctionDeployment) GetConcurrency() OptInt32 {
+	return s.Concurrency
+}
+
 // GetRuntime returns the value of Runtime.
 func (s *NeonFunctionDeployment) GetRuntime() string {
 	return s.Runtime
@@ -11255,6 +12460,16 @@ func (s *NeonFunctionDeployment) GetCreatedAt() string {
 // GetEnvironment returns the value of Environment.
 func (s *NeonFunctionDeployment) GetEnvironment() []string {
 	return s.Environment
+}
+
+// GetSecrets returns the value of Secrets.
+func (s *NeonFunctionDeployment) GetSecrets() []string {
+	return s.Secrets
+}
+
+// GetConfig returns the value of Config.
+func (s *NeonFunctionDeployment) GetConfig() OptNeonFunctionDeploymentConfig {
+	return s.Config
 }
 
 // GetError returns the value of Error.
@@ -11277,6 +12492,11 @@ func (s *NeonFunctionDeployment) SetMemoryMib(val int32) {
 	s.MemoryMib = val
 }
 
+// SetConcurrency sets the value of Concurrency.
+func (s *NeonFunctionDeployment) SetConcurrency(val OptInt32) {
+	s.Concurrency = val
+}
+
 // SetRuntime sets the value of Runtime.
 func (s *NeonFunctionDeployment) SetRuntime(val string) {
 	s.Runtime = val
@@ -11292,9 +12512,33 @@ func (s *NeonFunctionDeployment) SetEnvironment(val []string) {
 	s.Environment = val
 }
 
+// SetSecrets sets the value of Secrets.
+func (s *NeonFunctionDeployment) SetSecrets(val []string) {
+	s.Secrets = val
+}
+
+// SetConfig sets the value of Config.
+func (s *NeonFunctionDeployment) SetConfig(val OptNeonFunctionDeploymentConfig) {
+	s.Config = val
+}
+
 // SetError sets the value of Error.
 func (s *NeonFunctionDeployment) SetError(val OptString) {
 	s.Error = val
+}
+
+// The deployment's config variables, name to value. Omitted when there are none. Config values are
+// encrypted at rest but are returned here. To change one, deploy it in `config`; to remove it, deploy
+// it with an empty value in `config`; to make it a secret, deploy it with a value in `environment`.
+type NeonFunctionDeploymentConfig map[string]string
+
+func (s *NeonFunctionDeploymentConfig) init() NeonFunctionDeploymentConfig {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
 }
 
 // Ref: #/components/schemas/NeonFunctionDeploymentResponse
@@ -11646,42 +12890,55 @@ func (s *Operation) SetTotalDurationMs(val int32) {
 type OperationAction string
 
 const (
-	OperationActionCreateCompute                 OperationAction = "create_compute"
-	OperationActionCreateTimeline                OperationAction = "create_timeline"
-	OperationActionStartCompute                  OperationAction = "start_compute"
-	OperationActionSuspendCompute                OperationAction = "suspend_compute"
-	OperationActionApplyConfig                   OperationAction = "apply_config"
-	OperationActionCheckAvailability             OperationAction = "check_availability"
-	OperationActionDeleteTimeline                OperationAction = "delete_timeline"
-	OperationActionCreateBranch                  OperationAction = "create_branch"
-	OperationActionImportData                    OperationAction = "import_data"
-	OperationActionTenantIgnore                  OperationAction = "tenant_ignore"
-	OperationActionTenantAttach                  OperationAction = "tenant_attach"
-	OperationActionTenantDetach                  OperationAction = "tenant_detach"
-	OperationActionTenantDetachSafekeepers       OperationAction = "tenant_detach_safekeepers"
-	OperationActionTenantAttachSafekeepers       OperationAction = "tenant_attach_safekeepers"
-	OperationActionTenantReattach                OperationAction = "tenant_reattach"
-	OperationActionReplaceSafekeeper             OperationAction = "replace_safekeeper"
-	OperationActionDisableMaintenance            OperationAction = "disable_maintenance"
-	OperationActionApplyStorageConfig            OperationAction = "apply_storage_config"
-	OperationActionPrepareSecondaryPageserver    OperationAction = "prepare_secondary_pageserver"
-	OperationActionSwitchPageserver              OperationAction = "switch_pageserver"
-	OperationActionDetachParentBranch            OperationAction = "detach_parent_branch"
-	OperationActionTimelineArchive               OperationAction = "timeline_archive"
-	OperationActionTimelineUnarchive             OperationAction = "timeline_unarchive"
-	OperationActionStartReservedCompute          OperationAction = "start_reserved_compute"
-	OperationActionSyncDbsAndRolesFromCompute    OperationAction = "sync_dbs_and_roles_from_compute"
-	OperationActionApplySchemaFromBranch         OperationAction = "apply_schema_from_branch"
-	OperationActionTimelineMarkInvisible         OperationAction = "timeline_mark_invisible"
-	OperationActionTimelineUpdateProtectedConfig OperationAction = "timeline_update_protected_config"
-	OperationActionPrewarmReplica                OperationAction = "prewarm_replica"
-	OperationActionPromoteReplica                OperationAction = "promote_replica"
-	OperationActionSetStorageNonDirty            OperationAction = "set_storage_non_dirty"
-	OperationActionSwapBindingID                 OperationAction = "swap_binding_id"
-	OperationActionFinalizeMigration             OperationAction = "finalize_migration"
-	OperationActionMarkMigrationPrepared         OperationAction = "mark_migration_prepared"
-	OperationActionUpdateCatalog                 OperationAction = "update_catalog"
-	OperationActionEpcSync                       OperationAction = "epc_sync"
+	OperationActionCreateCompute                  OperationAction = "create_compute"
+	OperationActionCreateTimeline                 OperationAction = "create_timeline"
+	OperationActionStartCompute                   OperationAction = "start_compute"
+	OperationActionSuspendCompute                 OperationAction = "suspend_compute"
+	OperationActionApplyConfig                    OperationAction = "apply_config"
+	OperationActionCheckAvailability              OperationAction = "check_availability"
+	OperationActionDeleteTimeline                 OperationAction = "delete_timeline"
+	OperationActionCreateBranch                   OperationAction = "create_branch"
+	OperationActionImportData                     OperationAction = "import_data"
+	OperationActionTenantIgnore                   OperationAction = "tenant_ignore"
+	OperationActionTenantAttach                   OperationAction = "tenant_attach"
+	OperationActionTenantDetach                   OperationAction = "tenant_detach"
+	OperationActionTenantDetachSafekeepers        OperationAction = "tenant_detach_safekeepers"
+	OperationActionTenantAttachSafekeepers        OperationAction = "tenant_attach_safekeepers"
+	OperationActionTenantReattach                 OperationAction = "tenant_reattach"
+	OperationActionReplaceSafekeeper              OperationAction = "replace_safekeeper"
+	OperationActionDisableMaintenance             OperationAction = "disable_maintenance"
+	OperationActionApplyStorageConfig             OperationAction = "apply_storage_config"
+	OperationActionPrepareSecondaryPageserver     OperationAction = "prepare_secondary_pageserver"
+	OperationActionSwitchPageserver               OperationAction = "switch_pageserver"
+	OperationActionDetachParentBranch             OperationAction = "detach_parent_branch"
+	OperationActionTimelineArchive                OperationAction = "timeline_archive"
+	OperationActionTimelineUnarchive              OperationAction = "timeline_unarchive"
+	OperationActionStartReservedCompute           OperationAction = "start_reserved_compute"
+	OperationActionSyncDbsAndRolesFromCompute     OperationAction = "sync_dbs_and_roles_from_compute"
+	OperationActionApplySchemaFromBranch          OperationAction = "apply_schema_from_branch"
+	OperationActionTimelineMarkInvisible          OperationAction = "timeline_mark_invisible"
+	OperationActionTimelineUpdateProtectedConfig  OperationAction = "timeline_update_protected_config"
+	OperationActionPrewarmReplica                 OperationAction = "prewarm_replica"
+	OperationActionPromoteReplica                 OperationAction = "promote_replica"
+	OperationActionSetStorageNonDirty             OperationAction = "set_storage_non_dirty"
+	OperationActionSwapBindingID                  OperationAction = "swap_binding_id"
+	OperationActionFinalizeMigration              OperationAction = "finalize_migration"
+	OperationActionMarkMigrationPrepared          OperationAction = "mark_migration_prepared"
+	OperationActionUpdateCatalog                  OperationAction = "update_catalog"
+	OperationActionEpcSync                        OperationAction = "epc_sync"
+	OperationActionEpcEndpointIntent              OperationAction = "epc_endpoint_intent"
+	OperationActionUpgradePgVersionPrecheck       OperationAction = "upgrade_pg_version_precheck"
+	OperationActionUpgradePgVersionFence          OperationAction = "upgrade_pg_version_fence"
+	OperationActionUpgradePgVersionPrepare        OperationAction = "upgrade_pg_version_prepare"
+	OperationActionUpgradePgVersionRun            OperationAction = "upgrade_pg_version_run"
+	OperationActionUpgradePgVersionDeleteWorker   OperationAction = "upgrade_pg_version_delete_worker"
+	OperationActionUpgradePgVersionCreateTarget   OperationAction = "upgrade_pg_version_create_target"
+	OperationActionUpgradePgVersionValidateTarget OperationAction = "upgrade_pg_version_validate_target"
+	OperationActionUpgradePgVersionCutover        OperationAction = "upgrade_pg_version_cutover"
+	OperationActionUpgradePgVersionRestore        OperationAction = "upgrade_pg_version_restore"
+	OperationActionUpgradePgVersionRestartCompute OperationAction = "upgrade_pg_version_restart_compute"
+	OperationActionUpgradePgVersionRollback       OperationAction = "upgrade_pg_version_rollback"
+	OperationActionUpgradePgVersionCleanup        OperationAction = "upgrade_pg_version_cleanup"
 )
 
 // AllValues returns all OperationAction values.
@@ -11723,6 +12980,19 @@ func (OperationAction) AllValues() []OperationAction {
 		OperationActionMarkMigrationPrepared,
 		OperationActionUpdateCatalog,
 		OperationActionEpcSync,
+		OperationActionEpcEndpointIntent,
+		OperationActionUpgradePgVersionPrecheck,
+		OperationActionUpgradePgVersionFence,
+		OperationActionUpgradePgVersionPrepare,
+		OperationActionUpgradePgVersionRun,
+		OperationActionUpgradePgVersionDeleteWorker,
+		OperationActionUpgradePgVersionCreateTarget,
+		OperationActionUpgradePgVersionValidateTarget,
+		OperationActionUpgradePgVersionCutover,
+		OperationActionUpgradePgVersionRestore,
+		OperationActionUpgradePgVersionRestartCompute,
+		OperationActionUpgradePgVersionRollback,
+		OperationActionUpgradePgVersionCleanup,
 	}
 }
 
@@ -11800,6 +13070,32 @@ func (s OperationAction) MarshalText() ([]byte, error) {
 	case OperationActionUpdateCatalog:
 		return []byte(s), nil
 	case OperationActionEpcSync:
+		return []byte(s), nil
+	case OperationActionEpcEndpointIntent:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionPrecheck:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionFence:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionPrepare:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionRun:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionDeleteWorker:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionCreateTarget:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionValidateTarget:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionCutover:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionRestore:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionRestartCompute:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionRollback:
+		return []byte(s), nil
+	case OperationActionUpgradePgVersionCleanup:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -11916,6 +13212,45 @@ func (s *OperationAction) UnmarshalText(data []byte) error {
 		return nil
 	case OperationActionEpcSync:
 		*s = OperationActionEpcSync
+		return nil
+	case OperationActionEpcEndpointIntent:
+		*s = OperationActionEpcEndpointIntent
+		return nil
+	case OperationActionUpgradePgVersionPrecheck:
+		*s = OperationActionUpgradePgVersionPrecheck
+		return nil
+	case OperationActionUpgradePgVersionFence:
+		*s = OperationActionUpgradePgVersionFence
+		return nil
+	case OperationActionUpgradePgVersionPrepare:
+		*s = OperationActionUpgradePgVersionPrepare
+		return nil
+	case OperationActionUpgradePgVersionRun:
+		*s = OperationActionUpgradePgVersionRun
+		return nil
+	case OperationActionUpgradePgVersionDeleteWorker:
+		*s = OperationActionUpgradePgVersionDeleteWorker
+		return nil
+	case OperationActionUpgradePgVersionCreateTarget:
+		*s = OperationActionUpgradePgVersionCreateTarget
+		return nil
+	case OperationActionUpgradePgVersionValidateTarget:
+		*s = OperationActionUpgradePgVersionValidateTarget
+		return nil
+	case OperationActionUpgradePgVersionCutover:
+		*s = OperationActionUpgradePgVersionCutover
+		return nil
+	case OperationActionUpgradePgVersionRestore:
+		*s = OperationActionUpgradePgVersionRestore
+		return nil
+	case OperationActionUpgradePgVersionRestartCompute:
+		*s = OperationActionUpgradePgVersionRestartCompute
+		return nil
+	case OperationActionUpgradePgVersionRollback:
+		*s = OperationActionUpgradePgVersionRollback
+		return nil
+	case OperationActionUpgradePgVersionCleanup:
+		*s = OperationActionUpgradePgVersionCleanup
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -12822,6 +14157,52 @@ func (o OptComputeUnit) Or(d ComputeUnit) ComputeUnit {
 	return d
 }
 
+// NewOptConsumptionHistoryGroupBy returns new OptConsumptionHistoryGroupBy with value set to v.
+func NewOptConsumptionHistoryGroupBy(v ConsumptionHistoryGroupBy) OptConsumptionHistoryGroupBy {
+	return OptConsumptionHistoryGroupBy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptConsumptionHistoryGroupBy is optional ConsumptionHistoryGroupBy.
+type OptConsumptionHistoryGroupBy struct {
+	Value ConsumptionHistoryGroupBy
+	Set   bool
+}
+
+// IsSet returns true if OptConsumptionHistoryGroupBy was set.
+func (o OptConsumptionHistoryGroupBy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptConsumptionHistoryGroupBy) Reset() {
+	var v ConsumptionHistoryGroupBy
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptConsumptionHistoryGroupBy) SetTo(v ConsumptionHistoryGroupBy) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptConsumptionHistoryGroupBy) Get() (v ConsumptionHistoryGroupBy, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptConsumptionHistoryGroupBy) Or(d ConsumptionHistoryGroupBy) ConsumptionHistoryGroupBy {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptCreateProjectBranchReq returns new OptCreateProjectBranchReq with value set to v.
 func NewOptCreateProjectBranchReq(v CreateProjectBranchReq) OptCreateProjectBranchReq {
 	return OptCreateProjectBranchReq{
@@ -13092,6 +14473,52 @@ func (o OptDataAPICreateRequestAuthProvider) Get() (v DataAPICreateRequestAuthPr
 
 // Or returns value if set, or given parameter if does not.
 func (o OptDataAPICreateRequestAuthProvider) Or(d DataAPICreateRequestAuthProvider) DataAPICreateRequestAuthProvider {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDataAPIReponseAuthProvider returns new OptDataAPIReponseAuthProvider with value set to v.
+func NewOptDataAPIReponseAuthProvider(v DataAPIReponseAuthProvider) OptDataAPIReponseAuthProvider {
+	return OptDataAPIReponseAuthProvider{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDataAPIReponseAuthProvider is optional DataAPIReponseAuthProvider.
+type OptDataAPIReponseAuthProvider struct {
+	Value DataAPIReponseAuthProvider
+	Set   bool
+}
+
+// IsSet returns true if OptDataAPIReponseAuthProvider was set.
+func (o OptDataAPIReponseAuthProvider) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDataAPIReponseAuthProvider) Reset() {
+	var v DataAPIReponseAuthProvider
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDataAPIReponseAuthProvider) SetTo(v DataAPIReponseAuthProvider) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDataAPIReponseAuthProvider) Get() (v DataAPIReponseAuthProvider, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDataAPIReponseAuthProvider) Or(d DataAPIReponseAuthProvider) DataAPIReponseAuthProvider {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14202,6 +15629,52 @@ func (o OptNeonAuthEmailVerificationMethod) Or(d NeonAuthEmailVerificationMethod
 	return d
 }
 
+// NewOptNeonAuthLogsExportConfig returns new OptNeonAuthLogsExportConfig with value set to v.
+func NewOptNeonAuthLogsExportConfig(v NeonAuthLogsExportConfig) OptNeonAuthLogsExportConfig {
+	return OptNeonAuthLogsExportConfig{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNeonAuthLogsExportConfig is optional NeonAuthLogsExportConfig.
+type OptNeonAuthLogsExportConfig struct {
+	Value NeonAuthLogsExportConfig
+	Set   bool
+}
+
+// IsSet returns true if OptNeonAuthLogsExportConfig was set.
+func (o OptNeonAuthLogsExportConfig) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNeonAuthLogsExportConfig) Reset() {
+	var v NeonAuthLogsExportConfig
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNeonAuthLogsExportConfig) SetTo(v NeonAuthLogsExportConfig) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNeonAuthLogsExportConfig) Get() (v NeonAuthLogsExportConfig, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNeonAuthLogsExportConfig) Or(d NeonAuthLogsExportConfig) NeonAuthLogsExportConfig {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptNeonAuthMagicLinkConfig returns new OptNeonAuthMagicLinkConfig with value set to v.
 func NewOptNeonAuthMagicLinkConfig(v NeonAuthMagicLinkConfig) OptNeonAuthMagicLinkConfig {
 	return OptNeonAuthMagicLinkConfig{
@@ -14242,6 +15715,144 @@ func (o OptNeonAuthMagicLinkConfig) Get() (v NeonAuthMagicLinkConfig, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNeonAuthMagicLinkConfig) Or(d NeonAuthMagicLinkConfig) NeonAuthMagicLinkConfig {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNeonAuthOAuthProviderConfig returns new OptNeonAuthOAuthProviderConfig with value set to v.
+func NewOptNeonAuthOAuthProviderConfig(v NeonAuthOAuthProviderConfig) OptNeonAuthOAuthProviderConfig {
+	return OptNeonAuthOAuthProviderConfig{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNeonAuthOAuthProviderConfig is optional NeonAuthOAuthProviderConfig.
+type OptNeonAuthOAuthProviderConfig struct {
+	Value NeonAuthOAuthProviderConfig
+	Set   bool
+}
+
+// IsSet returns true if OptNeonAuthOAuthProviderConfig was set.
+func (o OptNeonAuthOAuthProviderConfig) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNeonAuthOAuthProviderConfig) Reset() {
+	var v NeonAuthOAuthProviderConfig
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNeonAuthOAuthProviderConfig) SetTo(v NeonAuthOAuthProviderConfig) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNeonAuthOAuthProviderConfig) Get() (v NeonAuthOAuthProviderConfig, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNeonAuthOAuthProviderConfig) Or(d NeonAuthOAuthProviderConfig) NeonAuthOAuthProviderConfig {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNeonAuthOAuthProviderMcp returns new OptNeonAuthOAuthProviderMcp with value set to v.
+func NewOptNeonAuthOAuthProviderMcp(v NeonAuthOAuthProviderMcp) OptNeonAuthOAuthProviderMcp {
+	return OptNeonAuthOAuthProviderMcp{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNeonAuthOAuthProviderMcp is optional NeonAuthOAuthProviderMcp.
+type OptNeonAuthOAuthProviderMcp struct {
+	Value NeonAuthOAuthProviderMcp
+	Set   bool
+}
+
+// IsSet returns true if OptNeonAuthOAuthProviderMcp was set.
+func (o OptNeonAuthOAuthProviderMcp) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNeonAuthOAuthProviderMcp) Reset() {
+	var v NeonAuthOAuthProviderMcp
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNeonAuthOAuthProviderMcp) SetTo(v NeonAuthOAuthProviderMcp) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNeonAuthOAuthProviderMcp) Get() (v NeonAuthOAuthProviderMcp, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNeonAuthOAuthProviderMcp) Or(d NeonAuthOAuthProviderMcp) NeonAuthOAuthProviderMcp {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNeonAuthOAuthProviderMcpUpdate returns new OptNeonAuthOAuthProviderMcpUpdate with value set to v.
+func NewOptNeonAuthOAuthProviderMcpUpdate(v NeonAuthOAuthProviderMcpUpdate) OptNeonAuthOAuthProviderMcpUpdate {
+	return OptNeonAuthOAuthProviderMcpUpdate{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNeonAuthOAuthProviderMcpUpdate is optional NeonAuthOAuthProviderMcpUpdate.
+type OptNeonAuthOAuthProviderMcpUpdate struct {
+	Value NeonAuthOAuthProviderMcpUpdate
+	Set   bool
+}
+
+// IsSet returns true if OptNeonAuthOAuthProviderMcpUpdate was set.
+func (o OptNeonAuthOAuthProviderMcpUpdate) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNeonAuthOAuthProviderMcpUpdate) Reset() {
+	var v NeonAuthOAuthProviderMcpUpdate
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNeonAuthOAuthProviderMcpUpdate) SetTo(v NeonAuthOAuthProviderMcpUpdate) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNeonAuthOAuthProviderMcpUpdate) Get() (v NeonAuthOAuthProviderMcpUpdate, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNeonAuthOAuthProviderMcpUpdate) Or(d NeonAuthOAuthProviderMcpUpdate) NeonAuthOAuthProviderMcpUpdate {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14472,6 +16083,52 @@ func (o OptNeonFunctionDeployment) Get() (v NeonFunctionDeployment, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNeonFunctionDeployment) Or(d NeonFunctionDeployment) NeonFunctionDeployment {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNeonFunctionDeploymentConfig returns new OptNeonFunctionDeploymentConfig with value set to v.
+func NewOptNeonFunctionDeploymentConfig(v NeonFunctionDeploymentConfig) OptNeonFunctionDeploymentConfig {
+	return OptNeonFunctionDeploymentConfig{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNeonFunctionDeploymentConfig is optional NeonFunctionDeploymentConfig.
+type OptNeonFunctionDeploymentConfig struct {
+	Value NeonFunctionDeploymentConfig
+	Set   bool
+}
+
+// IsSet returns true if OptNeonFunctionDeploymentConfig was set.
+func (o OptNeonFunctionDeploymentConfig) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNeonFunctionDeploymentConfig) Reset() {
+	var v NeonFunctionDeploymentConfig
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptNeonFunctionDeploymentConfig) SetTo(v NeonFunctionDeploymentConfig) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNeonFunctionDeploymentConfig) Get() (v NeonFunctionDeploymentConfig, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNeonFunctionDeploymentConfig) Or(d NeonFunctionDeploymentConfig) NeonFunctionDeploymentConfig {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -15922,6 +17579,52 @@ func (o OptRestoreSnapshotReq) Or(d RestoreSnapshotReq) RestoreSnapshotReq {
 	return d
 }
 
+// NewOptRoleUpdateRequestRoleType returns new OptRoleUpdateRequestRoleType with value set to v.
+func NewOptRoleUpdateRequestRoleType(v RoleUpdateRequestRoleType) OptRoleUpdateRequestRoleType {
+	return OptRoleUpdateRequestRoleType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptRoleUpdateRequestRoleType is optional RoleUpdateRequestRoleType.
+type OptRoleUpdateRequestRoleType struct {
+	Value RoleUpdateRequestRoleType
+	Set   bool
+}
+
+// IsSet returns true if OptRoleUpdateRequestRoleType was set.
+func (o OptRoleUpdateRequestRoleType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptRoleUpdateRequestRoleType) Reset() {
+	var v RoleUpdateRequestRoleType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptRoleUpdateRequestRoleType) SetTo(v RoleUpdateRequestRoleType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptRoleUpdateRequestRoleType) Get() (v RoleUpdateRequestRoleType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptRoleUpdateRequestRoleType) Or(d RoleUpdateRequestRoleType) RoleUpdateRequestRoleType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptSortOrderParam returns new OptSortOrderParam with value set to v.
 func NewOptSortOrderParam(v SortOrderParam) OptSortOrderParam {
 	return OptSortOrderParam{
@@ -15962,6 +17665,98 @@ func (o OptSortOrderParam) Get() (v SortOrderParam, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptSortOrderParam) Or(d SortOrderParam) SortOrderParam {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSpendingLimitEnforcementStatus returns new OptSpendingLimitEnforcementStatus with value set to v.
+func NewOptSpendingLimitEnforcementStatus(v SpendingLimitEnforcementStatus) OptSpendingLimitEnforcementStatus {
+	return OptSpendingLimitEnforcementStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSpendingLimitEnforcementStatus is optional SpendingLimitEnforcementStatus.
+type OptSpendingLimitEnforcementStatus struct {
+	Value SpendingLimitEnforcementStatus
+	Set   bool
+}
+
+// IsSet returns true if OptSpendingLimitEnforcementStatus was set.
+func (o OptSpendingLimitEnforcementStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSpendingLimitEnforcementStatus) Reset() {
+	var v SpendingLimitEnforcementStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSpendingLimitEnforcementStatus) SetTo(v SpendingLimitEnforcementStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSpendingLimitEnforcementStatus) Get() (v SpendingLimitEnforcementStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSpendingLimitEnforcementStatus) Or(d SpendingLimitEnforcementStatus) SpendingLimitEnforcementStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSpendingLimitStatus returns new OptSpendingLimitStatus with value set to v.
+func NewOptSpendingLimitStatus(v SpendingLimitStatus) OptSpendingLimitStatus {
+	return OptSpendingLimitStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSpendingLimitStatus is optional SpendingLimitStatus.
+type OptSpendingLimitStatus struct {
+	Value SpendingLimitStatus
+	Set   bool
+}
+
+// IsSet returns true if OptSpendingLimitStatus was set.
+func (o OptSpendingLimitStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSpendingLimitStatus) Reset() {
+	var v SpendingLimitStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSpendingLimitStatus) SetTo(v SpendingLimitStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSpendingLimitStatus) Get() (v SpendingLimitStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSpendingLimitStatus) Or(d SpendingLimitStatus) SpendingLimitStatus {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -16514,6 +18309,12 @@ type Organization struct {
 	AllowHipaaProjects OptBool `json:"allow_hipaa_projects"`
 	// If true, all members must have MFA enabled to access this organization.
 	RequireMfa OptBool `json:"require_mfa"`
+	// When this organization's SSO enforcement grace period ends, if enforcement was recently enabled.
+	// Present only while the grace window is still open — sessions established before enforcement keep
+	// working until then. Lets members see the deadline for signing in through the organization's identity
+	// provider before enforcement applies to them. Omitted for browser sessions that already satisfy the
+	// organization's SSO requirements. An absent value does not mean that SSO enforcement is disabled.
+	SSOEnforcementGraceUntil OptNilDateTime `json:"sso_enforcement_grace_until"`
 }
 
 // GetID returns the value of ID.
@@ -16561,6 +18362,11 @@ func (s *Organization) GetRequireMfa() OptBool {
 	return s.RequireMfa
 }
 
+// GetSSOEnforcementGraceUntil returns the value of SSOEnforcementGraceUntil.
+func (s *Organization) GetSSOEnforcementGraceUntil() OptNilDateTime {
+	return s.SSOEnforcementGraceUntil
+}
+
 // SetID sets the value of ID.
 func (s *Organization) SetID(val string) {
 	s.ID = val
@@ -16604,6 +18410,11 @@ func (s *Organization) SetAllowHipaaProjects(val OptBool) {
 // SetRequireMfa sets the value of RequireMfa.
 func (s *Organization) SetRequireMfa(val OptBool) {
 	s.RequireMfa = val
+}
+
+// SetSSOEnforcementGraceUntil sets the value of SSOEnforcementGraceUntil.
+func (s *Organization) SetSSOEnforcementGraceUntil(val OptNilDateTime) {
+	s.SSOEnforcementGraceUntil = val
 }
 
 // Ref: #/components/schemas/OrganizationInvitationsResponse
@@ -16995,6 +18806,14 @@ func (s *PreloadLibraries) SetEnabledLibraries(val []string) {
 	s.EnabledLibraries = val
 }
 
+type PresignProjectBranchBucketObjectForbidden GeneralError
+
+func (*PresignProjectBranchBucketObjectForbidden) presignProjectBranchBucketObjectRes() {}
+
+type PresignProjectBranchBucketObjectNotFound GeneralError
+
+func (*PresignProjectBranchBucketObjectNotFound) presignProjectBranchBucketObjectRes() {}
+
 // Options for the presigned URL. The `operation` selects upload (`PUT`) or download (`GET`); the
 // remaining fields are optional.
 // Ref: #/components/schemas/PresignRequest
@@ -17163,20 +18982,24 @@ type Project struct {
 	DataStorageBytesHour int64 `json:"data_storage_bytes_hour"`
 	// Bytes. Egress traffic from the Neon cloud to the client for given project over the billing period.
 	// Includes deleted endpoints. The value has some lag. The value is reset at the beginning of each
-	// billing period.
+	// billing period. Not intended for billing or metering. For billing, use
+	// `/consumption_history/v2/projects`.
 	DataTransferBytes int64 `json:"data_transfer_bytes"`
 	// Bytes. Amount of WAL that travelled through Postgres storage for given project across all branches.
-	// The value has some lag. The value is reset at the beginning of each billing period.
+	// The value has some lag. The value is reset at the beginning of each billing period. Not intended for
+	// billing or metering. For billing, use `/consumption_history/v2/projects`.
 	WrittenDataBytes int64 `json:"written_data_bytes"`
 	// Seconds. The number of CPU seconds used by the project's compute endpoints, including compute
 	// endpoints that have been deleted. The value has some lag. The value is reset at the beginning of
 	// each billing period. Examples:
 	//
 	// 1. An endpoint that uses 1 CPU for 1 second is equal to `compute_time=1`.
-	// 2. An endpoint that uses 2 CPUs simultaneously for 1 second is equal to `compute_time=2`.
+	// 2. An endpoint that uses 2 CPUs simultaneously for 1 second is equal to `compute_time=2`. Not
+	//    intended for billing or metering. For billing, use `/consumption_history/v2/projects`.
 	ComputeTimeSeconds int64 `json:"compute_time_seconds"`
 	// Seconds. Control plane observed endpoints of this project being active this amount of wall-clock
-	// time. The value has some lag. The value is reset at the beginning of each billing period.
+	// time. The value has some lag. The value is reset at the beginning of each billing period. Not
+	// intended for billing or metering. For billing, use `/consumption_history/v2/projects`.
 	ActiveTimeSeconds int64 `json:"active_time_seconds"`
 	// Deprecated. Use `compute_time_seconds` instead.
 	//
@@ -17679,9 +19502,9 @@ func (*ProjectBranchLogFieldValuesResponse) listProjectBranchLogFieldValuesRes()
 
 // Ref: #/components/schemas/ProjectBranchLogFieldsResponse
 type ProjectBranchLogFieldsResponse struct {
-	// Log field names observed on this branch, each usable as `field_name` on the log field-values
-	// endpoint. Computed per branch rather than fixed by this specification, so clients should not assume
-	// a particular set.
+	// The low-cardinality stream-label names currently returned for value discovery include
+	// `service_name`, `severity_text`, `scope_name`, and `entity_type`. Read this array to discover names
+	// available for value lookup; it does not enumerate every stored log attribute.
 	Fields []string `json:"fields"`
 }
 
@@ -17713,7 +19536,7 @@ type ProjectBranchLogRecord struct {
 	ServiceName OptString `json:"service_name"`
 	// The OpenTelemetry instrumentation scope name.
 	ScopeName OptString `json:"scope_name"`
-	// The numeric OpenTelemetry severity.
+	// The numeric OpenTelemetry severity, when valid and available from the backend.
 	SeverityNumber OptInt `json:"severity_number"`
 	// The original OpenTelemetry severity text.
 	SeverityText OptString `json:"severity_text"`
@@ -17721,7 +19544,8 @@ type ProjectBranchLogRecord struct {
 	TraceID OptString `json:"trace_id"`
 	// The OpenTelemetry span ID, when the record belongs to a span.
 	SpanID OptString `json:"span_id"`
-	// Customer-defined OpenTelemetry log and resource attributes.
+	// Original OpenTelemetry log and resource attributes when available from the backend, preserving their
+	// keys and JSON types. Empty when no attributes are available.
 	Attributes ProjectBranchLogRecordAttributes `json:"attributes"`
 }
 
@@ -17835,7 +19659,8 @@ func (s *ProjectBranchLogRecord) SetAttributes(val ProjectBranchLogRecordAttribu
 	s.Attributes = val
 }
 
-// Customer-defined OpenTelemetry log and resource attributes.
+// Original OpenTelemetry log and resource attributes when available from the backend, preserving their
+// keys and JSON types. Empty when no attributes are available.
 type ProjectBranchLogRecordAttributes map[string]jx.Raw
 
 func (s *ProjectBranchLogRecordAttributes) init() ProjectBranchLogRecordAttributes {
@@ -17927,6 +19752,8 @@ const (
 	ProjectBranchLogSourceFunction   ProjectBranchLogSource = "function"
 	ProjectBranchLogSourceStorage    ProjectBranchLogSource = "storage"
 	ProjectBranchLogSourcePgEndpoint ProjectBranchLogSource = "pg_endpoint"
+	ProjectBranchLogSourceNeonAuth   ProjectBranchLogSource = "neon_auth"
+	ProjectBranchLogSourceAiGateway  ProjectBranchLogSource = "ai_gateway"
 )
 
 // AllValues returns all ProjectBranchLogSource values.
@@ -17935,6 +19762,8 @@ func (ProjectBranchLogSource) AllValues() []ProjectBranchLogSource {
 		ProjectBranchLogSourceFunction,
 		ProjectBranchLogSourceStorage,
 		ProjectBranchLogSourcePgEndpoint,
+		ProjectBranchLogSourceNeonAuth,
+		ProjectBranchLogSourceAiGateway,
 	}
 }
 
@@ -17946,6 +19775,10 @@ func (s ProjectBranchLogSource) MarshalText() ([]byte, error) {
 	case ProjectBranchLogSourceStorage:
 		return []byte(s), nil
 	case ProjectBranchLogSourcePgEndpoint:
+		return []byte(s), nil
+	case ProjectBranchLogSourceNeonAuth:
+		return []byte(s), nil
+	case ProjectBranchLogSourceAiGateway:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -17964,28 +19797,70 @@ func (s *ProjectBranchLogSource) UnmarshalText(data []byte) error {
 	case ProjectBranchLogSourcePgEndpoint:
 		*s = ProjectBranchLogSourcePgEndpoint
 		return nil
+	case ProjectBranchLogSourceNeonAuth:
+		*s = ProjectBranchLogSourceNeonAuth
+		return nil
+	case ProjectBranchLogSourceAiGateway:
+		*s = ProjectBranchLogSourceAiGateway
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
+// ProjectBranchLogsCapacityHeaders wraps GeneralError with response headers.
+type ProjectBranchLogsCapacityHeaders struct {
+	RetryAfter OptString
+	Response   GeneralError
+}
+
+// GetRetryAfter returns the value of RetryAfter.
+func (s *ProjectBranchLogsCapacityHeaders) GetRetryAfter() OptString {
+	return s.RetryAfter
+}
+
+// GetResponse returns the value of Response.
+func (s *ProjectBranchLogsCapacityHeaders) GetResponse() GeneralError {
+	return s.Response
+}
+
+// SetRetryAfter sets the value of RetryAfter.
+func (s *ProjectBranchLogsCapacityHeaders) SetRetryAfter(val OptString) {
+	s.RetryAfter = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ProjectBranchLogsCapacityHeaders) SetResponse(val GeneralError) {
+	s.Response = val
+}
+
+func (*ProjectBranchLogsCapacityHeaders) listProjectBranchLogFieldValuesRes() {}
+func (*ProjectBranchLogsCapacityHeaders) listProjectBranchLogFieldsRes()      {}
+func (*ProjectBranchLogsCapacityHeaders) queryProjectBranchLogsRes()          {}
+
 // Ref: #/components/schemas/ProjectBranchLogsInvalidQuery
 type ProjectBranchLogsInvalidQuery struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
-	// Machine-readable reason why the request was rejected:
+	// Machine-readable reason shared by the query and field-values endpoints. `invalid_cursor`,
+	// `invalid_logql`, `conflicting_filters`, and `response_too_large` apply only to the query endpoint.
 	//
 	//  - `time_range_too_large`: the requested window spans more than seven days.
 	//  - `invalid_time_range`: `end_time` is not after `start_time`.
 	//  - `conflicting_time_range`: both `since` and `start_time` were supplied.
 	//  - `invalid_cursor`: the supplied `cursor` is malformed, expired, or was issued for a different
 	//    query.
-	//  - `unknown_field`: the requested `field_name` is not one of the fields the log fields endpoint
-	//    reports for this branch.
-	//  - `invalid_logql`: the supplied `logql` expression does not parse, or uses a construct this
-	//    endpoint does not accept.
+	//  - `unknown_field`: the requested `field_name` is not one of the names the log fields endpoint
+	//    returns.
+	//  - `invalid_logql`: the effective log query is malformed, uses an unsupported construct, or exceeds
+	//    16,384 bytes after structured filters are compiled, values are quoted, and source exclusions are
+	//    applied. The size limit applies to both raw `logql` and structured requests, including
+	//    `body_contains`.
 	//  - `conflicting_filters`: `logql` was supplied alongside one or more structured filters. Use one or
 	//    the other.
+	//  - `response_too_large`: the first read used to construct the requested page exceeds a read budget.
+	//    This applies to every page request, including a request with `cursor`. See the query response
+	//    limits below.
 	Reason ProjectBranchLogsInvalidQueryReason `json:"reason"`
 }
 
@@ -18022,19 +19897,25 @@ func (s *ProjectBranchLogsInvalidQuery) SetReason(val ProjectBranchLogsInvalidQu
 func (*ProjectBranchLogsInvalidQuery) listProjectBranchLogFieldValuesRes() {}
 func (*ProjectBranchLogsInvalidQuery) queryProjectBranchLogsRes()          {}
 
-// Machine-readable reason why the request was rejected:
+// Machine-readable reason shared by the query and field-values endpoints. `invalid_cursor`,
+// `invalid_logql`, `conflicting_filters`, and `response_too_large` apply only to the query endpoint.
 //
 //   - `time_range_too_large`: the requested window spans more than seven days.
 //   - `invalid_time_range`: `end_time` is not after `start_time`.
 //   - `conflicting_time_range`: both `since` and `start_time` were supplied.
 //   - `invalid_cursor`: the supplied `cursor` is malformed, expired, or was issued for a different
 //     query.
-//   - `unknown_field`: the requested `field_name` is not one of the fields the log fields endpoint
-//     reports for this branch.
-//   - `invalid_logql`: the supplied `logql` expression does not parse, or uses a construct this
-//     endpoint does not accept.
+//   - `unknown_field`: the requested `field_name` is not one of the names the log fields endpoint
+//     returns.
+//   - `invalid_logql`: the effective log query is malformed, uses an unsupported construct, or exceeds
+//     16,384 bytes after structured filters are compiled, values are quoted, and source exclusions are
+//     applied. The size limit applies to both raw `logql` and structured requests, including
+//     `body_contains`.
 //   - `conflicting_filters`: `logql` was supplied alongside one or more structured filters. Use one or
 //     the other.
+//   - `response_too_large`: the first read used to construct the requested page exceeds a read budget.
+//     This applies to every page request, including a request with `cursor`. See the query response
+//     limits below.
 type ProjectBranchLogsInvalidQueryReason string
 
 const (
@@ -18045,6 +19926,7 @@ const (
 	ProjectBranchLogsInvalidQueryReasonUnknownField         ProjectBranchLogsInvalidQueryReason = "unknown_field"
 	ProjectBranchLogsInvalidQueryReasonInvalidLogql         ProjectBranchLogsInvalidQueryReason = "invalid_logql"
 	ProjectBranchLogsInvalidQueryReasonConflictingFilters   ProjectBranchLogsInvalidQueryReason = "conflicting_filters"
+	ProjectBranchLogsInvalidQueryReasonResponseTooLarge     ProjectBranchLogsInvalidQueryReason = "response_too_large"
 )
 
 // AllValues returns all ProjectBranchLogsInvalidQueryReason values.
@@ -18057,6 +19939,7 @@ func (ProjectBranchLogsInvalidQueryReason) AllValues() []ProjectBranchLogsInvali
 		ProjectBranchLogsInvalidQueryReasonUnknownField,
 		ProjectBranchLogsInvalidQueryReasonInvalidLogql,
 		ProjectBranchLogsInvalidQueryReasonConflictingFilters,
+		ProjectBranchLogsInvalidQueryReasonResponseTooLarge,
 	}
 }
 
@@ -18076,6 +19959,8 @@ func (s ProjectBranchLogsInvalidQueryReason) MarshalText() ([]byte, error) {
 	case ProjectBranchLogsInvalidQueryReasonInvalidLogql:
 		return []byte(s), nil
 	case ProjectBranchLogsInvalidQueryReasonConflictingFilters:
+		return []byte(s), nil
+	case ProjectBranchLogsInvalidQueryReasonResponseTooLarge:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -18105,6 +19990,9 @@ func (s *ProjectBranchLogsInvalidQueryReason) UnmarshalText(data []byte) error {
 		return nil
 	case ProjectBranchLogsInvalidQueryReasonConflictingFilters:
 		*s = ProjectBranchLogsInvalidQueryReasonConflictingFilters
+		return nil
+	case ProjectBranchLogsInvalidQueryReasonResponseTooLarge:
+		*s = ProjectBranchLogsInvalidQueryReasonResponseTooLarge
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -18205,6 +20093,9 @@ func (s *ProjectBranchLogsNotAvailableReason) UnmarshalText(data []byte) error {
 	}
 }
 
+// The effective LogQL expression must fit within 16,384 bytes after structured filters are compiled,
+// values are quoted, and source exclusions are applied. This applies to raw `logql` and all structured
+// filters, including `body_contains`; larger queries return `invalid_logql`.
 // Ref: #/components/schemas/ProjectBranchLogsQueryRequest
 type ProjectBranchLogsQueryRequest struct {
 	// Length of the query window, ending at `end_time` or at the current time when `end_time` is omitted.
@@ -18216,7 +20107,8 @@ type ProjectBranchLogsQueryRequest struct {
 	StartTime OptDateTime `json:"start_time"`
 	// Exclusive end of the query window. Defaults to the current time.
 	EndTime OptDateTime `json:"end_time"`
-	// Maximum number of log records to return per page.
+	// Requested maximum number of log records per page. A complete timestamp group can cause a response to
+	// exceed this value, up to a maximum of 2,000 records.
 	Limit OptInt `json:"limit"`
 	// Opaque pagination cursor returned as `next_cursor` by a previous call. Resume the query after the
 	// last record of the previous page, repeating the time range and every filter unchanged.
@@ -18242,15 +20134,15 @@ type ProjectBranchLogsQueryRequest struct {
 	// 32 lowercase hex digits, and that is what is stored, so an uppercase value is rejected rather than
 	// silently matching nothing.
 	TraceID OptString `json:"trace_id"`
-	// Escape hatch for selections the structured filters cannot express: a raw LogQL expression, evaluated
-	// against this branch's log stream.
+	// LogQL over this branch's logs: one selector with `=`, `!=`, `=~`, or `!~` matchers, optional string
+	// metadata predicates (`| name="value"`), and line filters (`|=`, `!=`, `|~`, `!~`). Quote
+	// matcher/filter values. Metadata uses normalized scalar attribute names, for example
+	// `{entity_type="pg_endpoint"} | log_source="postgres"`.
 	//
-	// Only stream selectors and line filters are accepted — no aggregations and no parser stages.
-	// Supplying this alongside any structured filter is rejected with `conflicting_filters` rather than
-	// silently ignoring one of them. `limit`, `sort_order`, and the time window still apply.
-	//
-	// This field passes the underlying query language through to the caller, so unlike the rest of this
-	// contract it may change as that backend changes. Prefer the structured filters where they suffice.
+	// Parser/formatting stages (`json`, `logfmt`, `label_format`, `unwrap`), aggregations, binary
+	// expressions and multiple selectors return `invalid_logql`. Combining LogQL with structured filters
+	// returns `conflicting_filters`; time, `limit`, and `sort_order` still apply. The subset may evolve;
+	// prefer structured filters when sufficient.
 	Logql OptString `json:"logql"`
 }
 
@@ -18436,12 +20328,32 @@ func (s *ProjectBranchLogsQueryRequestSortOrder) UnmarshalText(data []byte) erro
 	}
 }
 
+// A response contains at most 2,000 records. Each read used to construct a page has a 10 MiB
+// encoded-response limit and a 1 MiB aggregate limit on serialized original attributes, including
+// records fetched to determine the page boundary and cursor.
+//
+// Every page request, including a request with `cursor`, starts by reading records for that page. If
+// this first read exceeds a budget, the request returns HTTP 400 with `response_too_large`. If that
+// read fits but a later read to complete its timestamp group exceeds a budget, the request returns
+// HTTP 200 with the fitting records, `is_truncated=true`, and no `next_cursor`. A group with more than
+// 2,000 records, or one cut short by a scan limit, can also produce this terminal truncated response.
+// Without a cursor, the same sequence cannot resume the remaining group or later records in the
+// requested window.
+//
+// A record whose original attributes exceed 1 MiB cannot be returned. Such a record is not skipped,
+// and valid attributes are not omitted or trimmed to make it fit. Smaller page limits can reduce
+// aggregate overflow, but cannot make one oversized record or a whole over-budget timestamp group fit.
+// Smaller time windows cannot split identical timestamps. More selective filters can help only when
+// records have distinguishing fields.
 // Ref: #/components/schemas/ProjectBranchLogsQueryResponse
 type ProjectBranchLogsQueryResponse struct {
 	Logs []ProjectBranchLogRecord `json:"logs"`
-	// Pagination cursor to pass as `cursor` on the next request. Empty when the response is not truncated.
+	// Pagination cursor to pass as `cursor` on the next request when safe continuation is possible. It can
+	// be absent even when `is_truncated` is true, including when a timestamp group exceeds a read budget.
+	// Without a cursor, that query cannot resume the remaining group.
 	NextCursor OptString `json:"next_cursor"`
-	// True when more records matched than were returned.
+	// True when more records may remain; a continuation request can be empty. This does not guarantee
+	// resumability: `next_cursor` can be absent when a timestamp group cannot fit within a read budget.
 	IsTruncated bool `json:"is_truncated"`
 }
 
@@ -18770,7 +20682,8 @@ type ProjectListItem struct {
 	// Whether or not passwords are stored for roles in the Neon project. Storing passwords facilitates
 	// access to Neon features that require authorization.
 	StorePasswords bool `json:"store_passwords"`
-	// Control plane observed endpoints of this project being active this amount of wall-clock time.
+	// Control plane observed endpoints of this project being active this amount of wall-clock time. Not
+	// intended for billing or metering. For billing, use `/consumption_history/v2/projects`.
 	ActiveTime int64 `json:"active_time"`
 	// Deprecated. Use `compute_time_seconds` from `GET /projects/{project_id}` instead.
 	//
@@ -19869,8 +21782,11 @@ func (s *ProjectRole) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ProjectSettingsData
 type ProjectSettingsData struct {
-	Quota      OptProjectQuota `json:"quota"`
-	AllowedIps OptAllowedIps   `json:"allowed_ips"`
+	// Postgres telemetry preference for the project. Saving this preference in a project update restarts
+	// active computes, even when the value is unchanged.
+	PostgresTelemetryEnabled OptBool         `json:"postgres_telemetry_enabled"`
+	Quota                    OptProjectQuota `json:"quota"`
+	AllowedIps               OptAllowedIps   `json:"allowed_ips"`
 	// Sets wal_level=logical for all compute endpoints in this project. All active endpoints will be
 	// suspended. Once enabled, logical replication cannot be disabled.
 	EnableLogicalReplication OptBool              `json:"enable_logical_replication"`
@@ -19888,6 +21804,11 @@ type ProjectSettingsData struct {
 	// Enables HIPAA compliance mode for the project, including audit logging.
 	Hipaa            OptBool             `json:"hipaa"`
 	PreloadLibraries OptPreloadLibraries `json:"preload_libraries"`
+}
+
+// GetPostgresTelemetryEnabled returns the value of PostgresTelemetryEnabled.
+func (s *ProjectSettingsData) GetPostgresTelemetryEnabled() OptBool {
+	return s.PostgresTelemetryEnabled
 }
 
 // GetQuota returns the value of Quota.
@@ -19933,6 +21854,11 @@ func (s *ProjectSettingsData) GetHipaa() OptBool {
 // GetPreloadLibraries returns the value of PreloadLibraries.
 func (s *ProjectSettingsData) GetPreloadLibraries() OptPreloadLibraries {
 	return s.PreloadLibraries
+}
+
+// SetPostgresTelemetryEnabled sets the value of PostgresTelemetryEnabled.
+func (s *ProjectSettingsData) SetPostgresTelemetryEnabled(val OptBool) {
+	s.PostgresTelemetryEnabled = val
 }
 
 // SetQuota sets the value of Quota.
@@ -20098,6 +22024,22 @@ func (s *ProjectUpdateRequestProject) SetDefaultEndpointSettings(val OptDefaultE
 // SetHistoryRetentionSeconds sets the value of HistoryRetentionSeconds.
 func (s *ProjectUpdateRequestProject) SetHistoryRetentionSeconds(val OptInt32) {
 	s.HistoryRetentionSeconds = val
+}
+
+// Ref: #/components/schemas/ProjectsCountResponse
+type ProjectsCountResponse struct {
+	// The total number of projects matching the query criteria.
+	Count int `json:"count"`
+}
+
+// GetCount returns the value of Count.
+func (s *ProjectsCountResponse) GetCount() int {
+	return s.Count
+}
+
+// SetCount sets the value of Count.
+func (s *ProjectsCountResponse) SetCount(val int) {
+	s.Count = val
 }
 
 // Ref: #/components/schemas/ProjectsWithIntegrationResponse
@@ -20348,6 +22290,34 @@ func (s *RegionResponse) SetGeoLong(val string) {
 	s.GeoLong = val
 }
 
+// Ref: #/components/schemas/RegionVPCEndpointServicesResponse
+type RegionVPCEndpointServicesResponse struct {
+	RegionID string `json:"region_id"`
+	// Fully-qualified AWS VPC endpoint service names. Always empty for non-AWS regions, and for AWS
+	// regions without PrivateLink.
+	VpcEndpointServiceNames []string `json:"vpc_endpoint_service_names"`
+}
+
+// GetRegionID returns the value of RegionID.
+func (s *RegionVPCEndpointServicesResponse) GetRegionID() string {
+	return s.RegionID
+}
+
+// GetVpcEndpointServiceNames returns the value of VpcEndpointServiceNames.
+func (s *RegionVPCEndpointServicesResponse) GetVpcEndpointServiceNames() []string {
+	return s.VpcEndpointServiceNames
+}
+
+// SetRegionID sets the value of RegionID.
+func (s *RegionVPCEndpointServicesResponse) SetRegionID(val string) {
+	s.RegionID = val
+}
+
+// SetVpcEndpointServiceNames sets the value of VpcEndpointServiceNames.
+func (s *RegionVPCEndpointServicesResponse) SetVpcEndpointServiceNames(val []string) {
+	s.VpcEndpointServiceNames = val
+}
+
 type RestoreSnapshotReq struct {
 	// A name for the newly restored branch. If not provided, the server generates a unique name for the
 	// branch automatically.
@@ -20433,6 +22403,10 @@ func (s *RestoredSnapshot) SetOperations(val []Operation) {
 type RevealCredentialConflict GeneralError
 
 func (*RevealCredentialConflict) revealCredentialRes() {}
+
+type RevealCredentialForbidden GeneralError
+
+func (*RevealCredentialForbidden) revealCredentialRes() {}
 
 type RevealCredentialNotFound GeneralError
 
@@ -20533,7 +22507,8 @@ func (s *Role) SetUpdatedAt(val time.Time) {
 
 // Ref: #/components/schemas/RoleCreateRequest
 type RoleCreateRequest struct {
-	// Properties of the role to create.
+	// Properties of the role to create. Omitted membership_roles defaults to ["neon_superuser"]. To set
+	// attributes, explicitly send membership_roles: [].
 	Role RoleCreateRequestRole `json:"role"`
 }
 
@@ -20547,7 +22522,8 @@ func (s *RoleCreateRequest) SetRole(val RoleCreateRequestRole) {
 	s.Role = val
 }
 
-// Properties of the role to create.
+// Properties of the role to create. Omitted membership_roles defaults to ["neon_superuser"]. To set
+// attributes, explicitly send membership_roles: [].
 type RoleCreateRequestRole struct {
 	// The role name. Cannot exceed 63 bytes in length.
 	Name string `json:"name"`
@@ -20641,6 +22617,84 @@ func (s *RoleResponse) GetRole() Role {
 // SetRole sets the value of Role.
 func (s *RoleResponse) SetRole(val Role) {
 	s.Role = val
+}
+
+// Ref: #/components/schemas/RoleUpdateRequest
+type RoleUpdateRequest struct {
+	// Properties of the role to update. Omitted attributes and membership_roles remain unchanged.
+	// Attributes can only be set without neon_superuser membership; send membership_roles: [] to remove
+	// that membership in the same request.
+	Role RoleUpdateRequestRole `json:"role"`
+}
+
+// GetRole returns the value of Role.
+func (s *RoleUpdateRequest) GetRole() RoleUpdateRequestRole {
+	return s.Role
+}
+
+// SetRole sets the value of Role.
+func (s *RoleUpdateRequest) SetRole(val RoleUpdateRequestRole) {
+	s.Role = val
+}
+
+// Properties of the role to update. Omitted attributes and membership_roles remain unchanged.
+// Attributes can only be set without neon_superuser membership; send membership_roles: [] to remove
+// that membership in the same request.
+type RoleUpdateRequestRole struct {
+	// Use oidc for token authentication or password for a new password.
+	Type OptRoleUpdateRequestRoleType `json:"type"`
+}
+
+// GetType returns the value of Type.
+func (s *RoleUpdateRequestRole) GetType() OptRoleUpdateRequestRoleType {
+	return s.Type
+}
+
+// SetType sets the value of Type.
+func (s *RoleUpdateRequestRole) SetType(val OptRoleUpdateRequestRoleType) {
+	s.Type = val
+}
+
+// Use oidc for token authentication or password for a new password.
+type RoleUpdateRequestRoleType string
+
+const (
+	RoleUpdateRequestRoleTypePassword RoleUpdateRequestRoleType = "password"
+	RoleUpdateRequestRoleTypeOidc     RoleUpdateRequestRoleType = "oidc"
+)
+
+// AllValues returns all RoleUpdateRequestRoleType values.
+func (RoleUpdateRequestRoleType) AllValues() []RoleUpdateRequestRoleType {
+	return []RoleUpdateRequestRoleType{
+		RoleUpdateRequestRoleTypePassword,
+		RoleUpdateRequestRoleTypeOidc,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RoleUpdateRequestRoleType) MarshalText() ([]byte, error) {
+	switch s {
+	case RoleUpdateRequestRoleTypePassword:
+		return []byte(s), nil
+	case RoleUpdateRequestRoleTypeOidc:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RoleUpdateRequestRoleType) UnmarshalText(data []byte) error {
+	switch RoleUpdateRequestRoleType(data) {
+	case RoleUpdateRequestRoleTypePassword:
+		*s = RoleUpdateRequestRoleTypePassword
+		return nil
+	case RoleUpdateRequestRoleTypeOidc:
+		*s = RoleUpdateRequestRoleTypeOidc
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/RolesResponse
@@ -21600,10 +23654,81 @@ func (s *SortOrderParam) UnmarshalText(data []byte) error {
 	}
 }
 
+// Off means suspension is disabled and no recovery acknowledgement is pending; pending means
+// evaluation or target acknowledgement is outstanding, including recovery; applied means every known
+// target acknowledged the current enabled decision. It does not confirm that every workload finished
+// stopping.
+// Ref: #/components/schemas/SpendingLimitEnforcementStatus
+type SpendingLimitEnforcementStatus string
+
+const (
+	SpendingLimitEnforcementStatusOff     SpendingLimitEnforcementStatus = "off"
+	SpendingLimitEnforcementStatusPending SpendingLimitEnforcementStatus = "pending"
+	SpendingLimitEnforcementStatusApplied SpendingLimitEnforcementStatus = "applied"
+)
+
+// AllValues returns all SpendingLimitEnforcementStatus values.
+func (SpendingLimitEnforcementStatus) AllValues() []SpendingLimitEnforcementStatus {
+	return []SpendingLimitEnforcementStatus{
+		SpendingLimitEnforcementStatusOff,
+		SpendingLimitEnforcementStatusPending,
+		SpendingLimitEnforcementStatusApplied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SpendingLimitEnforcementStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case SpendingLimitEnforcementStatusOff:
+		return []byte(s), nil
+	case SpendingLimitEnforcementStatusPending:
+		return []byte(s), nil
+	case SpendingLimitEnforcementStatusApplied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SpendingLimitEnforcementStatus) UnmarshalText(data []byte) error {
+	switch SpendingLimitEnforcementStatus(data) {
+	case SpendingLimitEnforcementStatusOff:
+		*s = SpendingLimitEnforcementStatusOff
+		return nil
+	case SpendingLimitEnforcementStatusPending:
+		*s = SpendingLimitEnforcementStatusPending
+		return nil
+	case SpendingLimitEnforcementStatusApplied:
+		*s = SpendingLimitEnforcementStatusApplied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/SpendingLimitResponse
 type SpendingLimitResponse struct {
-	// Monthly spending cap in cents. `null` indicates that no limit is currently configured.
+	// Monthly spending notification threshold in cents. `null` indicates that no threshold is currently
+	// configured.
 	SpendingLimitCents NilInt64 `json:"spending_limit_cents"`
+	// Whether service suspension is enabled for the organization's spending limit.
+	SpendingLimitEnabled OptBool `json:"spending_limit_enabled"`
+	// Latest observed cost of the current open invoice; null when unavailable.
+	CurrentUsageCents OptNilInt64 `json:"current_usage_cents"`
+	// When the current invoice cost was last successfully observed.
+	UsageObservedAt OptNilDateTime `json:"usage_observed_at"`
+	// The current invoice's consumption-period identifier.
+	InvoicePeriodID   OptString                         `json:"invoice_period_id"`
+	Status            OptSpendingLimitStatus            `json:"status"`
+	EnforcementStatus OptSpendingLimitEnforcementStatus `json:"enforcement_status"`
+	// Next UTC calendar-month boundary, when Console evaluates and explicitly clears or replaces the
+	// restriction.
+	PeriodEndsAt OptDateTime `json:"period_ends_at"`
+	// Expected usage detection delay, currently 1-2 hours.
+	MonitoringDelay OptString `json:"monitoring_delay"`
+	// Explains when observed usage already reaches the proposed enforced limit.
+	Warning OptString `json:"warning"`
 }
 
 // GetSpendingLimitCents returns the value of SpendingLimitCents.
@@ -21611,19 +23736,181 @@ func (s *SpendingLimitResponse) GetSpendingLimitCents() NilInt64 {
 	return s.SpendingLimitCents
 }
 
+// GetSpendingLimitEnabled returns the value of SpendingLimitEnabled.
+func (s *SpendingLimitResponse) GetSpendingLimitEnabled() OptBool {
+	return s.SpendingLimitEnabled
+}
+
+// GetCurrentUsageCents returns the value of CurrentUsageCents.
+func (s *SpendingLimitResponse) GetCurrentUsageCents() OptNilInt64 {
+	return s.CurrentUsageCents
+}
+
+// GetUsageObservedAt returns the value of UsageObservedAt.
+func (s *SpendingLimitResponse) GetUsageObservedAt() OptNilDateTime {
+	return s.UsageObservedAt
+}
+
+// GetInvoicePeriodID returns the value of InvoicePeriodID.
+func (s *SpendingLimitResponse) GetInvoicePeriodID() OptString {
+	return s.InvoicePeriodID
+}
+
+// GetStatus returns the value of Status.
+func (s *SpendingLimitResponse) GetStatus() OptSpendingLimitStatus {
+	return s.Status
+}
+
+// GetEnforcementStatus returns the value of EnforcementStatus.
+func (s *SpendingLimitResponse) GetEnforcementStatus() OptSpendingLimitEnforcementStatus {
+	return s.EnforcementStatus
+}
+
+// GetPeriodEndsAt returns the value of PeriodEndsAt.
+func (s *SpendingLimitResponse) GetPeriodEndsAt() OptDateTime {
+	return s.PeriodEndsAt
+}
+
+// GetMonitoringDelay returns the value of MonitoringDelay.
+func (s *SpendingLimitResponse) GetMonitoringDelay() OptString {
+	return s.MonitoringDelay
+}
+
+// GetWarning returns the value of Warning.
+func (s *SpendingLimitResponse) GetWarning() OptString {
+	return s.Warning
+}
+
 // SetSpendingLimitCents sets the value of SpendingLimitCents.
 func (s *SpendingLimitResponse) SetSpendingLimitCents(val NilInt64) {
 	s.SpendingLimitCents = val
 }
 
+// SetSpendingLimitEnabled sets the value of SpendingLimitEnabled.
+func (s *SpendingLimitResponse) SetSpendingLimitEnabled(val OptBool) {
+	s.SpendingLimitEnabled = val
+}
+
+// SetCurrentUsageCents sets the value of CurrentUsageCents.
+func (s *SpendingLimitResponse) SetCurrentUsageCents(val OptNilInt64) {
+	s.CurrentUsageCents = val
+}
+
+// SetUsageObservedAt sets the value of UsageObservedAt.
+func (s *SpendingLimitResponse) SetUsageObservedAt(val OptNilDateTime) {
+	s.UsageObservedAt = val
+}
+
+// SetInvoicePeriodID sets the value of InvoicePeriodID.
+func (s *SpendingLimitResponse) SetInvoicePeriodID(val OptString) {
+	s.InvoicePeriodID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SpendingLimitResponse) SetStatus(val OptSpendingLimitStatus) {
+	s.Status = val
+}
+
+// SetEnforcementStatus sets the value of EnforcementStatus.
+func (s *SpendingLimitResponse) SetEnforcementStatus(val OptSpendingLimitEnforcementStatus) {
+	s.EnforcementStatus = val
+}
+
+// SetPeriodEndsAt sets the value of PeriodEndsAt.
+func (s *SpendingLimitResponse) SetPeriodEndsAt(val OptDateTime) {
+	s.PeriodEndsAt = val
+}
+
+// SetMonitoringDelay sets the value of MonitoringDelay.
+func (s *SpendingLimitResponse) SetMonitoringDelay(val OptString) {
+	s.MonitoringDelay = val
+}
+
+// SetWarning sets the value of Warning.
+func (s *SpendingLimitResponse) SetWarning(val OptString) {
+	s.Warning = val
+}
+
+// Off means suspension is disabled; pending awaits usable current-invoice usage. active means usage is
+// below 80% of the limit, or a previous block can safely be released without fresh usage. approaching
+// means usage is at least 80% and below the limit. reached means the observed limit was reached or an
+// unexpired block is retained. Unavailable is a UI condition for failed or incomplete status reads,
+// not a wire value. See the spending-limit runbook for recovery and state transitions.
+// Ref: #/components/schemas/SpendingLimitStatus
+type SpendingLimitStatus string
+
+const (
+	SpendingLimitStatusOff         SpendingLimitStatus = "off"
+	SpendingLimitStatusPending     SpendingLimitStatus = "pending"
+	SpendingLimitStatusActive      SpendingLimitStatus = "active"
+	SpendingLimitStatusApproaching SpendingLimitStatus = "approaching"
+	SpendingLimitStatusReached     SpendingLimitStatus = "reached"
+)
+
+// AllValues returns all SpendingLimitStatus values.
+func (SpendingLimitStatus) AllValues() []SpendingLimitStatus {
+	return []SpendingLimitStatus{
+		SpendingLimitStatusOff,
+		SpendingLimitStatusPending,
+		SpendingLimitStatusActive,
+		SpendingLimitStatusApproaching,
+		SpendingLimitStatusReached,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SpendingLimitStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case SpendingLimitStatusOff:
+		return []byte(s), nil
+	case SpendingLimitStatusPending:
+		return []byte(s), nil
+	case SpendingLimitStatusActive:
+		return []byte(s), nil
+	case SpendingLimitStatusApproaching:
+		return []byte(s), nil
+	case SpendingLimitStatusReached:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SpendingLimitStatus) UnmarshalText(data []byte) error {
+	switch SpendingLimitStatus(data) {
+	case SpendingLimitStatusOff:
+		*s = SpendingLimitStatusOff
+		return nil
+	case SpendingLimitStatusPending:
+		*s = SpendingLimitStatusPending
+		return nil
+	case SpendingLimitStatusActive:
+		*s = SpendingLimitStatusActive
+		return nil
+	case SpendingLimitStatusApproaching:
+		*s = SpendingLimitStatusApproaching
+		return nil
+	case SpendingLimitStatusReached:
+		*s = SpendingLimitStatusReached
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/SpendingLimitUpdateRequest
 type SpendingLimitUpdateRequest struct {
-	// Monthly spending cap in cents. Must be positive. To remove a previously configured limit, send a
-	// DELETE request to the spending_limit endpoint — `0` and `null` are rejected here. The cap is
-	// alert-only: notifications fire at 80% and 100%, but computes are not suspended. Setting a cap below
-	// the period's already-accrued spend is permitted and will trigger the over-limit notification on the
-	// next worker run.
+	// Monthly spending limit in cents. Must be positive. To remove a previously configured limit, send a
+	// DELETE request to the spending_limit endpoint — `0` and `null` are rejected here. Notifications
+	// fire at 80% and 100%. New limits default to suspension when service suspension is available for the
+	// organization. Amount-only updates to existing limits preserve the current enforcement setting.
 	SpendingLimitCents int64 `json:"spending_limit_cents"`
+	// Suspend eligible services when observed current-invoice usage reaches this amount. Omission defaults
+	// to true for new limits when service suspension is available, and preserves the saved setting for
+	// existing limits. False disables suspension while retaining spending notifications. Monitoring can
+	// lag usage by 1-2 hours and storage charges continue.
+	SpendingLimitEnabled OptBool `json:"spending_limit_enabled"`
 }
 
 // GetSpendingLimitCents returns the value of SpendingLimitCents.
@@ -21631,9 +23918,19 @@ func (s *SpendingLimitUpdateRequest) GetSpendingLimitCents() int64 {
 	return s.SpendingLimitCents
 }
 
+// GetSpendingLimitEnabled returns the value of SpendingLimitEnabled.
+func (s *SpendingLimitUpdateRequest) GetSpendingLimitEnabled() OptBool {
+	return s.SpendingLimitEnabled
+}
+
 // SetSpendingLimitCents sets the value of SpendingLimitCents.
 func (s *SpendingLimitUpdateRequest) SetSpendingLimitCents(val int64) {
 	s.SpendingLimitCents = val
+}
+
+// SetSpendingLimitEnabled sets the value of SpendingLimitEnabled.
+func (s *SpendingLimitUpdateRequest) SetSpendingLimitEnabled(val OptBool) {
+	s.SpendingLimitEnabled = val
 }
 
 // Ref: #/components/schemas/StandardEmailServer
@@ -22552,6 +24849,8 @@ type UpdateProjectOK struct {
 	// Full details of the project, including configuration, consumption metrics, and ownership.
 	Project    Project     `json:"project"`
 	Operations []Operation `json:"operations"`
+	// IDs of compute endpoints whose restarts could not be scheduled.
+	FailedRestartEndpointIds []string `json:"failed_restart_endpoint_ids"`
 }
 
 // GetProject returns the value of Project.
@@ -22564,6 +24863,11 @@ func (s *UpdateProjectOK) GetOperations() []Operation {
 	return s.Operations
 }
 
+// GetFailedRestartEndpointIds returns the value of FailedRestartEndpointIds.
+func (s *UpdateProjectOK) GetFailedRestartEndpointIds() []string {
+	return s.FailedRestartEndpointIds
+}
+
 // SetProject sets the value of Project.
 func (s *UpdateProjectOK) SetProject(val Project) {
 	s.Project = val
@@ -22572,6 +24876,11 @@ func (s *UpdateProjectOK) SetProject(val Project) {
 // SetOperations sets the value of Operations.
 func (s *UpdateProjectOK) SetOperations(val []Operation) {
 	s.Operations = val
+}
+
+// SetFailedRestartEndpointIds sets the value of FailedRestartEndpointIds.
+func (s *UpdateProjectOK) SetFailedRestartEndpointIds(val []string) {
+	s.FailedRestartEndpointIds = val
 }
 
 type UpdateSnapshotOK struct {
