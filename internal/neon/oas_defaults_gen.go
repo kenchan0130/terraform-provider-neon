@@ -81,7 +81,7 @@ func (s *DataAPISettings) setDefaults() {
 		s.DbAnonRole.SetTo(val)
 	}
 	{
-		val := string(".role")
+		val := string("$.role")
 		s.JwtRoleClaimKey.SetTo(val)
 	}
 	{
@@ -127,6 +127,26 @@ func (s *NeonAuthMagicLinkConfig) setDefaults() {
 	{
 		val := bool(false)
 		s.DisableSignUp = val
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *NeonAuthOAuthProviderConfig) setDefaults() {
+	{
+		val := bool(false)
+		s.Enabled = val
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *NeonAuthOAuthProviderMcp) setDefaults() {
+	{
+		val := bool(false)
+		s.DynamicRegistration.SetTo(val)
+	}
+	{
+		val := bool(true)
+		s.ClientIDMetadataDocuments.SetTo(val)
 	}
 }
 
